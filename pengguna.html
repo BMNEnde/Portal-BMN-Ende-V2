@@ -186,7 +186,7 @@
         <div class="grid">
           <div class="field"><label for="kategori">Kategori Peminjam *</label><select id="kategori" required><option value="">Pilih kategori</option><option value="Pegawai Internal">Pegawai Internal</option><option value="Pegawai Eksternal">Pegawai Eksternal</option></select></div>
           <div class="field"><label for="nama">Nama Lengkap *</label><input id="nama" required maxlength="150" placeholder="Nama sesuai identitas"></div>
-                    <div class="field"><label for="instansi">Instansi *</label><input id="instansi" required maxlength="150" placeholder="Nama instansi"></div>
+                    <div class="field" id="instansiField" style="display:none"><label for="instansi">Instansi *</label><input id="instansi" maxlength="150" placeholder="Nama instansi"></div>
           <div class="field"><label for="noHp">Nomor HP/WhatsApp *</label><input id="noHp" required inputmode="tel" maxlength="25" placeholder="Contoh: 08xxxxxxxxxx"></div>
         </div>
         <div class="section-title">B. Informasi Barang</div>
@@ -297,12 +297,9 @@
   function showMessage(text, type){const box=$('message');box.textContent=text;box.className='message '+type;box.scrollIntoView({behavior:'smooth',block:'center'});}
   $('kategori').addEventListener('change',function(){
     const eksternal=this.value==='Pegawai Eksternal';
-    $('nikField').style.display=eksternal?'block':'none';
-    $('nik').required=eksternal;
-    $('nik').value='';
-    $('nip').value='';
-    $('nipHint').textContent=eksternal?'Isi NIP secara manual. Jika bukan ASN, silakan isi dengan angka 0.':'Wajib diisi oleh pegawai internal.';
-    $('nip').placeholder=eksternal?'Isi NIP; bukan ASN isi 0':'Masukkan NIP';
+    $('instansiField').style.display=eksternal?'block':'none';
+    $('instansi').required=eksternal;
+    $('instansi').value='';
   });
   function setupAssetSearch(select){
    if(!select)return;
@@ -340,13 +337,12 @@
     }).withFailureHandler(function(err){$('aset').innerHTML='<option value="">Gagal memuat aset</option>';showMessage(err.message||String(err),'error');}).ambilAsetTersediaPublik();
   }
   $('tanggalPinjam').addEventListener('change',function(){$('rencanaKembali').min=this.value;if($('rencanaKembali').value&&$('rencanaKembali').value<this.value)$('rencanaKembali').value=this.value;});
-  $('loanForm').addEventListener('submit',async function(e){e.preventDefault();const fotoFile=$('fotoPeminjaman').files[0];if(!fotoFile){showMessage('Foto barang wajib diunggah.','error');return;}if(fotoFile.size>5*1024*1024){showMessage('Ukuran foto maksimal 5 MB.','error');return;}const fotoBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(fotoFile);});const data={kategori:$('kategori').value,nama:$('nama').value.trim(),nip:$('nip').value.trim(),nik:$('nik').value.trim(),jabatan:$('jabatan').value.trim(),instansi:$('instansi').value.trim(),noHp:$('noHp').value.trim(),idAset:$('aset').value,keperluan:$('keperluan').value.trim(),tanggalPinjam:$('tanggalPinjam').value,rencanaKembali:$('rencanaKembali').value,foto:{mimeType:fotoFile.type,base64:fotoBase64}};
-    if(data.kategori==='Pegawai Eksternal'&&!/^\d{16}$/.test(data.nik)){showMessage('NIK harus terdiri dari 16 digit.','error');return;}
+  $('loanForm').addEventListener('submit',async function(e){e.preventDefault();const fotoFile=$('fotoPeminjaman').files[0];if(!fotoFile){showMessage('Foto barang wajib diunggah.','error');return;}if(fotoFile.size>5*1024*1024){showMessage('Ukuran foto maksimal 5 MB.','error');return;}const fotoBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(fotoFile);});const data={kategori:$('kategori').value,nama:$('nama').value.trim(),nip:'',nik:'',jabatan:'',instansi:$('kategori').value==='Pegawai Eksternal'?$('instansi').value.trim():'',noHp:$('noHp').value.trim(),idAset:$('aset').value,keperluan:$('keperluan').value.trim(),tanggalPinjam:$('tanggalPinjam').value,rencanaKembali:$('rencanaKembali').value,foto:{mimeType:fotoFile.type,base64:fotoBase64}};
     if(data.tanggalPinjam<tanggalLokal()){showMessage('Tanggal peminjaman tidak boleh sebelum tanggal pada perangkat saat ini.','error');return;}
     if(data.rencanaKembali<data.tanggalPinjam){showMessage('Rencana pengembalian tidak boleh sebelum tanggal peminjaman.','error');return;}
     popup('Kirim pengajuan peminjaman','Pastikan data peminjam dan barang sudah benar. Pengajuan akan dikirim kepada admin untuk diperiksa.','Kirim pengajuan',true,'?').then(function(ok){if(!ok)return;
       const btn=$('submitButton');btn.disabled=true;btn.textContent='Mengirim pengajuan...';
-      google.script.run.withSuccessHandler(function(result){btn.disabled=false;btn.textContent='Kirim Pengajuan Peminjaman';if(result&&result.berhasil){$('loanForm').reset();$('tanggalPinjam').value=tanggalLokal();$('rencanaKembali').min=tanggalLokal();$('nikField').style.display='none';$('nik').required=false;loadAssets();popup('Pengajuan berhasil dikirim',(result.pesan||'Pengajuan berhasil disimpan.')+' Nomor pengajuan: '+result.id,'Selesai',false,'✓');}else{popup('Pengajuan belum berhasil','Silakan periksa kembali data dan coba lagi.','Mengerti',false,'!');}}).withFailureHandler(function(err){btn.disabled=false;btn.textContent='Kirim Pengajuan Peminjaman';popup('Terjadi kesalahan',err.message||String(err),'Mengerti',false,'!');}).ajukanPeminjamanPublik(data);
+      google.script.run.withSuccessHandler(function(result){btn.disabled=false;btn.textContent='Kirim Pengajuan Peminjaman';if(result&&result.berhasil){$('loanForm').reset();$('tanggalPinjam').value=tanggalLokal();$('rencanaKembali').min=tanggalLokal();$('instansiField').style.display='none';$('instansi').required=false;$('instansi').value='';loadAssets();popup('Pengajuan berhasil dikirim',(result.pesan||'Pengajuan berhasil disimpan.')+' Nomor pengajuan: '+result.id,'Selesai',false,'✓');}else{popup('Pengajuan belum berhasil','Silakan periksa kembali data dan coba lagi.','Mengerti',false,'!');}}).withFailureHandler(function(err){btn.disabled=false;btn.textContent='Kirim Pengajuan Peminjaman';popup('Terjadi kesalahan',err.message||String(err),'Mengerti',false,'!');}).ajukanPeminjamanPublik(data);
     });
   });
   loadAssets();
