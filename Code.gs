@@ -54,6 +54,43 @@ function pastikanKolomNUPMasterBMN_() {
 
 
 
+// Pastikan Kode_BMN dan NUP berada setelah ID_Aset_Pemeliharaan pada
+// Master_Pemeliharaan. Kolom dipindahkan utuh agar data lama tetap terjaga.
+function pastikanKolomKodeBMNdanNUPMasterPemeliharaan_() {
+  const sheet = getDatabase().getSheetByName("Master_Pemeliharaan");
+  if (!sheet || sheet.getLastColumn() < 1) return sheet;
+
+  const pastikanSetelah = (namaKolom, setelahKolom) => {
+    let headers = sheet.getRange(1, 1, 1, sheet.getLastColumn())
+      .getDisplayValues()[0].map(h => String(h).trim());
+    const setelahCol = headers.indexOf(setelahKolom) + 1;
+    if (!setelahCol) throw new Error("Kolom " + setelahKolom + " tidak ditemukan pada Master_Pemeliharaan.");
+
+    const posisiTujuan = setelahCol + 1;
+    const kolomLama = headers.indexOf(namaKolom) + 1;
+    if (!kolomLama) {
+      sheet.insertColumnAfter(setelahCol);
+      sheet.getRange(1, posisiTujuan).setValue(namaKolom)
+        .setBackground("#173B5E").setFontColor("#FFFFFF").setFontWeight("bold");
+    } else if (kolomLama !== posisiTujuan) {
+      sheet.moveColumns(sheet.getRange(1, kolomLama, sheet.getMaxRows(), 1), posisiTujuan);
+    }
+    sheet.getRange(1, posisiTujuan).setValue(namaKolom)
+      .setBackground("#173B5E").setFontColor("#FFFFFF").setFontWeight("bold");
+  };
+
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn())
+    .getDisplayValues()[0].map(h => String(h).trim());
+  const idHeader = headers.includes("ID_Aset_Pemeliharaan")
+    ? "ID_Aset_Pemeliharaan"
+    : headers.includes("ID_Aset") ? "ID_Aset" : "";
+  if (!idHeader) throw new Error("Kolom ID_Aset_Pemeliharaan tidak ditemukan pada Master_Pemeliharaan.");
+
+  pastikanSetelah("Kode_BMN", idHeader);
+  pastikanSetelah("NUP", "Kode_BMN");
+  return sheet;
+}
+
 function setupDatabase() {
   const ss = getDatabase();
 
@@ -125,9 +162,9 @@ function setupDatabase() {
     ],
 
     Master_Pemeliharaan: [
-      "ID_Aset_Pemeliharaan", "Nama_Barang", "Kategori", "Merk",
-      "Tipe_Model", "Nomor_Seri", "Lokasi", "Kondisi",
-      "Status_Aktif", "Keterangan"
+      "ID_Aset_Pemeliharaan", "Kode_BMN", "NUP", "Nama_Barang",
+      "Kategori", "Merk", "Tipe_Model", "Nomor_Seri", "Lokasi",
+      "Kondisi", "Status_Aktif", "Keterangan"
     ],
 
     Data_Pemindahan_Barang: ["ID_Pemindahan","Waktu_Input","Nama_Penanggung_Jawab_Ruang","NIP","ID_Aset","Nama_Barang_Merk","Jumlah","Kondisi","Ruang_Asal","Ruang_Tujuan","Alasan_Pemindahan","Pernyataan","Status"],
@@ -163,8 +200,9 @@ function setupDatabase() {
     }
   });
 
-  // Pastikan NUP berada di antara Kode_BMN dan Nama_Aset.
+  // Pastikan struktur kolom master BMN dan master pemeliharaan benar.
   pastikanKolomNUPMasterBMN_();
+  pastikanKolomKodeBMNdanNUPMasterPemeliharaan_();
 
   // Migrasi aman: perbarui nama kolom ID pada data pemeliharaan lama
   // tanpa menghapus atau mengubah isi data yang sudah tersimpan.
@@ -1548,7 +1586,7 @@ function getReferensiFormPublik() {
         const kategori = ambil(r, "Kategori", ["Jenis_Aset","Jenis Aset"]).toUpperCase().replace(/[_-]/g," ").trim();
         const status = ambil(r, "Status_Aktif", ["Status Aktif"]).toUpperCase();
         if (status && !["AKTIF","ACTIVE","YA","TRUE","1"].includes(status)) return;
-        const item = {id:id,nama:nama,kategori:kategori,merk:ambil(r,"Merk",["Merek"]),tipeModel:ambil(r,"Tipe_Model",["Tipe Model"]),nomorSeri:ambil(r,"Nomor_Seri",["Nomor Seri","No. Seri"]),lokasi:ambil(r,"Lokasi",["Ruang"]),nup:""};
+        const item = {id:id,kodeBMN:ambil(r,"Kode_BMN",["Kode BMN"]),nup:ambil(r,"NUP",["Nomor_Urut_Pendaftaran"]),nama:nama,kategori:kategori,merk:ambil(r,"Merk",["Merek"]),tipeModel:ambil(r,"Tipe_Model",["Tipe Model"]),nomorSeri:ambil(r,"Nomor_Seri",["Nomor Seri","No. Seri"]),lokasi:ambil(r,"Lokasi",["Ruang"])};
         if (kategori === "APAR") { daftarAPAR.push(item); daftarPemeliharaan.push(item); }
         else if (kategori === "P3K") { daftarP3K.push(item); daftarPemeliharaan.push(item); }
       });
