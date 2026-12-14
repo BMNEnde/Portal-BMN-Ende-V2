@@ -163,6 +163,25 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
 .asset-combobox-option{display:block;width:100%;margin:0;padding:11px 13px;text-align:left;border:0;border-radius:0;background:#fff;color:#1e293b;font:inherit;font-size:13px;cursor:pointer}
 .asset-combobox-option:hover,.asset-combobox-option:focus{background:#eef6fc;outline:none}
 .asset-combobox-empty{padding:12px;color:#64748b;font-size:13px}
+
+/* Kartu item usulan: selaras dengan daftar barang pada Form Pemakaian BMN */
+.usulan-items{display:grid;gap:14px;margin:18px 0 14px}
+.usulan-item-card{position:relative;padding:18px 18px 16px;border:1px solid #dce6ef;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#fbfdff 100%);box-shadow:0 5px 16px rgba(21,55,78,.055);transition:border-color .2s,box-shadow .2s}
+.usulan-item-card:focus-within{border-color:#9fc5df;box-shadow:0 0 0 3px rgba(36,118,199,.07),0 7px 18px rgba(21,55,78,.07)}
+.usulan-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid #e8eef3}
+.usulan-item-title{display:inline-flex;align-items:center;gap:9px;color:#17496d;font-size:13px;font-weight:800;letter-spacing:.25px}
+.usulan-item-title:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#16845b;box-shadow:0 0 0 4px rgba(22,132,91,.10)}
+.usulan-remove{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 10px;border:1px solid #f0d7d7;border-radius:9px;background:#fff8f7;color:#a34449;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.usulan-remove:hover:not(:disabled){background:#fff0ef;border-color:#e7b9b9;color:#922f37;transform:translateY(-1px)}
+.usulan-remove:disabled{opacity:.35;cursor:not-allowed}
+.usulan-item-card .grid{gap:13px 16px}
+.usulan-item-card .field{margin-bottom:0}
+.usulan-item-card textarea{min-height:86px}
+.usulan-item-card .hint{margin-top:6px}
+.usulan-add{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:190px;min-height:43px;padding:11px 17px;border:1px solid #cbdfea!important;border-radius:10px!important;background:#f0f7fb!important;color:#17496d!important;box-shadow:none!important;font-size:12px!important;font-weight:800!important;transition:background .18s,border-color .18s,transform .18s}
+.usulan-add:hover{background:#e4f1f8!important;border-color:#a9c9dc!important;transform:translateY(-1px)}
+@media(max-width:650px){.usulan-item-card{padding:14px 13px}.usulan-item-head{margin-bottom:13px;padding-bottom:10px}.usulan-item-card .grid{grid-template-columns:1fr;gap:12px}.usulan-add{width:100%}}
+
 </style>
   <link rel="stylesheet" href="./mobile-polish.css">
 </head>
@@ -206,7 +225,7 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
       </form>
       <template id="templateItemUsulan">
         <div class="usulan-item-card">
-          <div class="usulan-item-head"><strong class="usulan-item-title">Item 1</strong><button type="button" class="usulan-remove" data-remove-item>Hapus Item</button></div>
+          <div class="usulan-item-head"><strong class="usulan-item-title">Item 1</strong><button type="button" class="usulan-remove" data-remove-item aria-label="Hapus item ini" title="Hapus item ini"><span aria-hidden="true">✕</span> Hapus</button></div>
           <div class="grid">
             <div class="field full"><label>Nama Barang *</label><input data-field="namaBarang" required maxlength="200"></div>
             <div class="field"><label>Jumlah *</label><input data-field="jumlah" type="number" min="0.01" step="any" required></div>
