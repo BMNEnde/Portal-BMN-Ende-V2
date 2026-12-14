@@ -2885,7 +2885,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
       el("formAdminBody").innerHTML=rows.map(row=>{
         const cells=cols.map(c=>{
           const v=row[c];
-          if(c==="Link_Pengadaan"){const url=String(v||"").trim();return "<td>"+(url&&/^https?:\\/\\//i.test(url)?"<a href=\\""+escapeHTML(url)+"\\" target=\\"_blank\\" rel=\\"noopener noreferrer\\">Buka Link</a>":"-")+"</td>";}
+          if(c==="Link_Pengadaan"){const url=String(v||"").trim();return '<td>'+(url&&/^https?:\/\//i.test(url)?'<a href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">Buka Link</a>':'-')+'</td>';}
           if(["Dokumentasi_URL","Foto_URL","Foto_Peminjaman_URL","Foto_Barang_URL","Foto_URL_Pemeliharaan","Foto_Produk_URL"].includes(c))return '<td class="bmn-photo-cell">'+buatThumbnailFotoAdmin(v,"Foto dokumentasi "+jenisFormAdminAktif)+'</td>';
           if(c==="Perkiraan_Harga_Satuan")return "<td>"+escapeHTML(formatRupiahAdmin(v))+"</td>";
           return "<td>"+escapeHTML(v==null||v===""?"-":v)+"</td>";
