@@ -1260,9 +1260,9 @@ function ajukanPeminjamanPublik(data) {
   if (!data || typeof data !== "object") throw new Error("Data pengajuan tidak valid.");
   const kategori = String(data.kategori || "").trim();
   const nama = String(data.nama || "").trim();
-  const nip = String(data.nip || "").trim();
-  const nik = String(data.nik || "").trim();
-  const jabatan = String(data.jabatan || "").trim();
+  // Form versi terbaru hanya mewajibkan Nama untuk pegawai internal,
+  // serta Nama + Instansi untuk pegawai eksternal. Kolom lama tetap
+  // dipertahankan pada sheet agar kompatibel dengan data dan laporan terdahulu.
   const instansi = String(data.instansi || "").trim();
   const noHp = String(data.noHp || "").trim();
   const idAset = String(data.idAset || "").trim();
@@ -1270,8 +1270,17 @@ function ajukanPeminjamanPublik(data) {
   const tanggalPinjam = String(data.tanggalPinjam || "").trim();
   const rencanaKembali = String(data.rencanaKembali || "").trim();
   if (!["Pegawai Internal", "Pegawai Eksternal"].includes(kategori)) throw new Error("Kategori peminjam tidak valid.");
-  if (!nama || (kategori === "Pegawai Eksternal" && !instansi) || !noHp || !idAset || !keperluan || !tanggalPinjam || !rencanaKembali || !data.foto)
-    throw new Error("Mohon lengkapi seluruh data wajib dan unggah foto barang.");
+
+  const wajibKosong = [];
+  if (!nama) wajibKosong.push("Nama Lengkap");
+  if (kategori === "Pegawai Eksternal" && !instansi) wajibKosong.push("Instansi");
+  if (!noHp) wajibKosong.push("Nomor HP/WhatsApp");
+  if (!idAset) wajibKosong.push("Barang yang dipinjam");
+  if (!keperluan) wajibKosong.push("Keperluan peminjaman");
+  if (!tanggalPinjam) wajibKosong.push("Tanggal peminjaman");
+  if (!rencanaKembali) wajibKosong.push("Rencana pengembalian");
+  if (!data.foto || typeof data.foto !== "object" || !String(data.foto.base64 || "").trim()) wajibKosong.push("Foto barang");
+  if (wajibKosong.length) throw new Error("Data wajib belum terbaca: " + wajibKosong.join(", ") + ". Periksa kembali formulir dan unggahan foto.");
   const tPinjam = new Date(tanggalPinjam + "T00:00:00");
   const tKembali = new Date(rencanaKembali + "T00:00:00");
   if (isNaN(tPinjam.getTime()) || isNaN(tKembali.getTime()) || tKembali < tPinjam)
@@ -1299,10 +1308,10 @@ function ajukanPeminjamanPublik(data) {
     const idPengajuan = "PJM" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMddHHmmss") + String(Math.floor(Math.random() * 900) + 100);
     const record = {
       ID_Peminjaman: idPengajuan, Tanggal_Pengajuan: new Date(), Kategori_Pengguna: kategori,
-      Nama_Peminjam: nama, NIP: nip, Jabatan: jabatan, Instansi: instansi, No_HP: noHp,
+      Nama_Peminjam: nama, NIP: "", Jabatan: "", Instansi: instansi, No_HP: noHp,
       ID_Aset: aset.id, Kode_BMN: aset.kode, Nama_Aset: aset.nama, Keperluan: keperluan,
       Tanggal_Pinjam: tPinjam, Rencana_Kembali: tKembali,
-      Status_Pengajuan: "MENUNGGU PERSETUJUAN", NIK: kategori === "Pegawai Eksternal" ? nik : "", Foto_Peminjaman_URL: fotoUrl
+      Status_Pengajuan: "MENUNGGU PERSETUJUAN", NIK: "", Foto_Peminjaman_URL: fotoUrl
     };
     sheet.appendRow(headers.map(h => Object.prototype.hasOwnProperty.call(record, h) ? record[h] : ""));
     return { berhasil: true, pesan: "Pengajuan peminjaman berhasil dikirim.", id: idPengajuan };
