@@ -1707,40 +1707,48 @@ function kirimPenggunaanBarang(data) {
 function kirimUsulanATKOperasional(data) {
   if (!data || typeof data !== "object") throw new Error("Data formulir tidak valid.");
   const nama = String(data.namaPengusul || "").trim();
-  const barang = String(data.namaBarang || "").trim();
-  const jumlah = Number(data.jumlah);
-  const spesifikasi = String(data.spesifikasi || "").trim();
-  const hargaTeks = String(data.perkiraanHargaSatuan == null ? "" : data.perkiraanHargaSatuan).trim().replace(/^Rp\.?\s*/i,"").replace(/\s/g,"");
-  const hargaNormal = hargaTeks.includes(",") ? hargaTeks.replace(/\./g,"").replace(",",".") : hargaTeks.replace(/\./g,"");
-  const harga = Number(hargaNormal);
-  // Simpan sebagai teks berformat Indonesia agar pemisah ribuan tidak
-  // ditafsirkan ulang oleh locale Google Sheets (contoh: "456.000").
-  const hargaTampilan = Number.isFinite(harga)
-    ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(harga)
-    : "";
-  const alasan = String(data.alasanKebutuhan || "").trim();
-  if (!nama || !barang || !(jumlah > 0) || !spesifikasi || !(harga >= 0) || !alasan || !data.fotoProduk) {
-    throw new Error("Mohon lengkapi seluruh data usulan dan unggah foto produk.");
-  }
+  const items = Array.isArray(data.items) ? data.items : [{
+    namaBarang:data.namaBarang, jumlah:data.jumlah, spesifikasi:data.spesifikasi,
+    perkiraanHargaSatuan:data.perkiraanHargaSatuan, alasanKebutuhan:data.alasanKebutuhan,
+    linkPengadaan:data.linkPengadaan, fotoProduk:data.fotoProduk
+  }];
+  if (!nama || !items.length) throw new Error("Isi nama pengusul dan tambahkan minimal satu item.");
+  if (items.length > 30) throw new Error("Maksimal 30 item dalam satu pengajuan.");
 
-  const fotoProdukUrl = simpanFotoProdukUsulan_(data.fotoProduk);
-  const sh = sheetBMN_("Data_Usulan_ATK_Operasional", [
+  const parsed = items.map((item,index) => {
+    const barang=String(item.namaBarang||"").trim();
+    const jumlah=Number(item.jumlah);
+    const hargaTeks=String(item.perkiraanHargaSatuan==null?"":item.perkiraanHargaSatuan).trim().replace(/^Rp\.?\s*/i,"").replace(/\s/g,"");
+    const hargaNormal=hargaTeks.includes(",")?hargaTeks.replace(/\./g,"").replace(",","."):hargaTeks.replace(/\./g,"");
+    const harga=Number(hargaNormal);
+    const alasan=String(item.alasanKebutuhan||"").trim();
+    const spesifikasi=String(item.spesifikasi||"").trim();
+    const link=String(item.linkPengadaan||"").trim();
+    if(!barang||!(jumlah>0)||!hargaTeks||!Number.isFinite(harga)||harga<0||!alasan)
+      throw new Error("Nama barang, jumlah, harga, dan alasan pengadaan pada item ke-"+(index+1)+" wajib diisi.");
+    if(link&&!/^https?:\/\//i.test(link)) throw new Error("Link pengadaan item ke-"+(index+1)+" harus diawali http:// atau https://.");
+    return {barang,jumlah,hargaTampilan:new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(harga),alasan,spesifikasi,link,foto:item.fotoProduk||null};
+  });
+
+  const sh=sheetBMN_("Data_Usulan_ATK_Operasional",[
     "ID_Usulan","Waktu_Input","Nama_Pengusul","Nama_Barang","Jumlah",
-    "Spesifikasi","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Foto_Produk_URL","Pernyataan","Status"
+    "Spesifikasi","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Foto_Produk_URL","Link_Pengadaan","Pernyataan","Status"
   ]);
-  // Tambahkan kolom pada sheet lama tanpa menimpa data yang sudah ada.
-  const headers = pastikanKolomWorkflowBMN_(sh, ["Foto_Produk_URL","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"]);
-  const id = "USL" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMddHHmmss") + Math.floor(100 + Math.random()*900);
-  const record = {
-    ID_Usulan:id, Waktu_Input:new Date(), Nama_Pengusul:nama, Nama_Barang:barang,
-    Jumlah:jumlah, Spesifikasi:spesifikasi, Perkiraan_Harga_Satuan:hargaTampilan,
-    Alasan_Kebutuhan:alasan, Foto_Produk_URL:fotoProdukUrl,
-    Pernyataan:PERNYATAAN_USULAN_, Status:"PROSES TELAAH", Keterangan_Admin:"", Admin_Pemeriksa:"", Waktu_Pemeriksaan:""
-  };
-  sh.appendRow(headers.map(h => Object.prototype.hasOwnProperty.call(record, h) ? record[h] : ""));
-  return {berhasil:true,pesan:"Usulan ATK dan operasional beserta foto produk berhasil dikirim.",id:id,fotoProduk:fotoProdukUrl};
+  const headers=pastikanKolomWorkflowBMN_(sh,["Foto_Produk_URL","Link_Pengadaan","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"]);
+  const prefix="USL"+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"yyyyMMddHHmmss")+Math.floor(100+Math.random()*900);
+  const waktu=new Date();
+  const records=parsed.map((item,index)=>{
+    const fotoUrl=item.foto?simpanFotoProdukUsulan_(item.foto):"";
+    const id=prefix+"-"+String(index+1).padStart(2,"0");
+    const record={ID_Usulan:id,Waktu_Input:waktu,Nama_Pengusul:nama,Nama_Barang:item.barang,Jumlah:item.jumlah,
+      Spesifikasi:item.spesifikasi,Perkiraan_Harga_Satuan:item.hargaTampilan,Alasan_Kebutuhan:item.alasan,
+      Foto_Produk_URL:fotoUrl,Link_Pengadaan:item.link,Pernyataan:PERNYATAAN_USULAN_,Status:"PROSES TELAAH",
+      Keterangan_Admin:"",Admin_Pemeriksa:"",Waktu_Pemeriksaan:""};
+    return headers.map(h=>Object.prototype.hasOwnProperty.call(record,h)?record[h]:"");
+  });
+  sh.getRange(sh.getLastRow()+1,1,records.length,headers.length).setValues(records);
+  return {berhasil:true,pesan:parsed.length+" item usulan berhasil dikirim untuk ditelaah.",id:prefix,jumlahItem:parsed.length};
 }
-
 function simpanFotoProdukUsulan_(foto) {
   if (!foto || typeof foto !== "object") throw new Error("Foto produk wajib diunggah.");
   const mime = String(foto.mimeType || "").toLowerCase();
