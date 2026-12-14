@@ -2826,7 +2826,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
     let jenisFormAdminAktif = "penggunaan";
     const kolomFormAdmin = {
       penggunaan:["ID_Penggunaan","Waktu_Input","Jenis_Form","Jenis_ATK","Nama_Barang","Nama_Pemakai","Tanggal","Jumlah","Status"],
-      usulan:["ID_Usulan","Waktu_Input","Nama_Pengusul","Nama_Barang","Jumlah","Spesifikasi","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Foto_Produk_URL","Status","Keterangan_Admin"],
+      usulan:["ID_Usulan","Waktu_Input","Nama_Pengusul","Nama_Barang","Jumlah","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Spesifikasi","Foto_Produk_URL","Link_Pengadaan","Status","Keterangan_Admin"],
       pemeliharaan:["ID_Pemeliharaan","Waktu_Input","Tipe_Form","Kategori_Aset","ID_Aset_Pemeliharaan","Nama_Barang","Tanggal_Pemeliharaan","Jenis_Pemeliharaan","Temuan","Hasil_Pemeliharaan","Keterangan_Pemeriksaan","Checklist_JSON","Petugas_Pemeliharaan","Dokumentasi_URL","Status"],
       pemindahan:["ID_Pemindahan","Waktu_Input","Nama_Penanggung_Jawab_Ruang","NIP","Nama_Barang_Merk","Jumlah","Kondisi","Ruang_Asal","Ruang_Tujuan","Alasan_Pemindahan","Status"],
       rusak:["ID_Pelaporan_Rusak","Waktu_Input","Tanggal","Nama_Pelapor","Nama_Barang_Merk","Tingkat_Kerusakan","Detail_Kerusakan","Foto_URL","Lokasi_Barang","Status","Keterangan_Admin"],
@@ -2885,6 +2885,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
       el("formAdminBody").innerHTML=rows.map(row=>{
         const cells=cols.map(c=>{
           const v=row[c];
+          if(c==="Link_Pengadaan"){const url=String(v||"").trim();return "<td>"+(url&&/^https?:\\/\\//i.test(url)?"<a href=\\""+escapeHTML(url)+"\\" target=\\"_blank\\" rel=\\"noopener noreferrer\\">Buka Link</a>":"-")+"</td>";}
           if(["Dokumentasi_URL","Foto_URL","Foto_Peminjaman_URL","Foto_Barang_URL","Foto_URL_Pemeliharaan","Foto_Produk_URL"].includes(c))return '<td class="bmn-photo-cell">'+buatThumbnailFotoAdmin(v,"Foto dokumentasi "+jenisFormAdminAktif)+'</td>';
           if(c==="Perkiraan_Harga_Satuan")return "<td>"+escapeHTML(formatRupiahAdmin(v))+"</td>";
           return "<td>"+escapeHTML(v==null||v===""?"-":v)+"</td>";
