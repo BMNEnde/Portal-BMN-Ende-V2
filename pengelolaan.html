@@ -438,7 +438,9 @@ $("usageForm").addEventListener("submit",function(e){e.preventDefault();
  if(items.some(x=>x.namaBarang.toUpperCase()==="LAINNYA"&&!x.namaBarangLainnya)){message("Tuliskan nama barang untuk setiap pilihan Lainnya.","err");return;}
  const data={jenisForm:$("jenisForm").value,jenisATK:$("jenisATK").value,items,namaPemakai:$("namaPemakai").value.trim(),tanggal:$("tanggal").value};
  busy(this,true,"");google.script.run.withSuccessHandler(r=>{busy($("usageForm"),false,"Kirim Formulir Penggunaan");$("usageForm").reset();$("tanggal").value=today();updateBarang();message((r.pesan||"Berhasil disimpan.")+" Nomor: "+r.id,"ok");}).withFailureHandler(err=>{busy($("usageForm"),false,"Kirim Formulir Penggunaan");message(err.message||String(err),"err");}).kirimPenggunaanBarang(data);});
-const jenisUsulanSelect=$("jenisUsulanPengadaan"),jenisUsulanLainnya=$("jenisUsulanLainnya");\njenisUsulanSelect.addEventListener("change",()=>{const lainnya=jenisUsulanSelect.value==="Lainnya";jenisUsulanLainnya.classList.toggle("hidden",!lainnya);jenisUsulanLainnya.required=lainnya;if(!lainnya)jenisUsulanLainnya.value="";});\nlet nomorItemUsulan=0;
+const jenisUsulanSelect=$("jenisUsulanPengadaan"),jenisUsulanLainnya=$("jenisUsulanLainnya");
+jenisUsulanSelect.addEventListener("change",()=>{const lainnya=jenisUsulanSelect.value==="Lainnya";jenisUsulanLainnya.classList.toggle("hidden",!lainnya);jenisUsulanLainnya.required=lainnya;if(!lainnya)jenisUsulanLainnya.value="";});
+let nomorItemUsulan=0;
 function tambahItemUsulan(){
  const tpl=$("templateItemUsulan"), frag=tpl.content.cloneNode(true), card=frag.querySelector(".usulan-item-card");
  nomorItemUsulan++;
@@ -466,7 +468,8 @@ $("proposalForm").addEventListener("submit",async function(e){
    let fotoProduk=null;if(file)fotoProduk={mimeType:file.type,base64:await fileToBase64(file)};
    items.push({namaBarang:val("namaBarang"),jumlah:val("jumlah"),perkiraanHargaSatuan:val("harga"),alasanKebutuhan:val("alasan"),spesifikasi:val("spesifikasi"),linkPengadaan:val("link"),fotoProduk});
   }
-  const jenisPilihan=jenisUsulanSelect.value,jenisFinal=jenisPilihan==="Lainnya"?jenisUsulanLainnya.value.trim():jenisPilihan;if(!jenisFinal){throw new Error("Pilih atau tuliskan Jenis Usulan Pengadaan.");}\n  const data={namaPengusul:$("namaPengusul").value.trim(),jenisUsulanPengadaan:jenisFinal,items};
+  const jenisPilihan=jenisUsulanSelect.value,jenisFinal=jenisPilihan==="Lainnya"?jenisUsulanLainnya.value.trim():jenisPilihan;if(!jenisFinal){throw new Error("Pilih atau tuliskan Jenis Usulan Pengadaan.");}
+  const data={namaPengusul:$("namaPengusul").value.trim(),jenisUsulanPengadaan:jenisFinal,items};
   google.script.run.withSuccessHandler(r=>{busy($("proposalForm"),false,"Kirim Semua Usulan");$("proposalForm").reset();jenisUsulanLainnya.classList.add("hidden");jenisUsulanLainnya.required=false;$("usulanItems").innerHTML="";nomorItemUsulan=0;tambahItemUsulan();message((r.pesan||"Usulan berhasil disimpan.")+" Nomor: "+r.id,"ok");})
    .withFailureHandler(err=>{busy($("proposalForm"),false,"Kirim Semua Usulan");message(err.message||String(err),"err");})
    .kirimUsulanATKOperasional(data);
