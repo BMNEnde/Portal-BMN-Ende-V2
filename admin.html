@@ -2825,7 +2825,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
     const dataFormAdmin = {penggunaan:[],usulan:[],pemeliharaan:[],pemindahan:[],rusak:[],pecah:[]};
     let jenisFormAdminAktif = "penggunaan";
     const kolomFormAdmin = {
-      penggunaan:["ID_Penggunaan","Waktu_Input","Jenis_Form","Jenis_ATK","Nama_Barang","Nama_Pemakai","Tanggal","Jumlah","Status"],
+      penggunaan:["ID_Penggunaan","Waktu_Input","Jenis_Form","Jenis_ATK","Nama_Barang","Nama_Pemakai","Tanggal","Jumlah","Alasan_Pemakaian","Tanggal_Pakai","Jam_Pakai","Tanggal_Selesai","Jam_Selesai","Status","Keterangan_Admin"],
       usulan:["ID_Usulan","Waktu_Input","Nama_Pengusul","Jenis_Usulan_Pengadaan","Nama_Barang","Jumlah","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Spesifikasi","Foto_Produk_URL","Link_Pengadaan","Status","Keterangan_Admin"],
       pemeliharaan:["ID_Pemeliharaan","Waktu_Input","Tipe_Form","Kategori_Aset","ID_Aset_Pemeliharaan","Nama_Barang","Tanggal_Pemeliharaan","Jenis_Pemeliharaan","Temuan","Hasil_Pemeliharaan","Keterangan_Pemeriksaan","Checklist_JSON","Petugas_Pemeliharaan","Dokumentasi_URL","Status"],
       pemindahan:["ID_Pemindahan","Waktu_Input","Nama_Penanggung_Jawab_Ruang","NIP","Nama_Barang_Merk","Jumlah","Kondisi","Ruang_Asal","Ruang_Tujuan","Alasan_Pemindahan","Status"],
@@ -2881,7 +2881,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
       const rows=dataFormAdmin[jenisFormAdminAktif]||[];
       const khususTIK=jenisFormAdminAktif==="pemeliharaan"&&rows.length>0&&rows.every(r=>String(r.Tipe_Form||"").toUpperCase()==="TIK");
       const cols=khususTIK?["ID_Pemeliharaan","Waktu_Input","ID_Aset_Pemeliharaan","Nama_Barang","Tanggal_Pemeliharaan","Keterangan_Pemeriksaan","Petugas_Pemeliharaan","Status"]:kolomFormAdmin[jenisFormAdminAktif];
-      const adaAksi = jenisFormAdminAktif==="usulan" || jenisFormAdminAktif==="rusak";
+      const adaAksi = jenisFormAdminAktif==="usulan" || jenisFormAdminAktif==="rusak" || (jenisFormAdminAktif==="penggunaan"&&rows.some(r=>String(r.Jenis_Form||"").toUpperCase()==="RUANG RAPAT"));
       el("formAdminHead").innerHTML="<tr>"+cols.map(c=>"<th>"+escapeHTML(({Dokumentasi_URL:"Foto Dokumentasi",Foto_URL:"Foto Barang",Foto_Peminjaman_URL:"Foto Peminjaman",Foto_Produk_URL:"Foto Produk / Referensi",Keterangan_Pemeriksaan:"Keterangan Pemeliharaan"})[c]||c.replace(/_/g," "))+"</th>").join("")+(adaAksi?"<th>Aksi Admin</th>":"")+"</tr>";
       if(!rows.length){el("formAdminBody").innerHTML='<tr><td colspan="'+(cols.length+(adaAksi?1:0))+'" class="empty-state">Belum ada data formulir yang masuk.</td></tr>';el("formAdminCount").textContent="0 data";return;}
       el("formAdminBody").innerHTML=rows.map(row=>{
@@ -2896,6 +2896,9 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
         if(jenisFormAdminAktif==="usulan"){
           const pending=["BARU","PROSES TELAAH"].includes(String(row.Status||"").toUpperCase());
           aksi=pending?'<td><div class="action-buttons"><button class="btn btn-success" onclick="aksiUsulanAdmin(\''+escapeHTML(row.ID_Usulan)+'\',\'DISETUJUI\')">Setujui</button><button class="btn btn-danger" onclick="aksiUsulanAdmin(\''+escapeHTML(row.ID_Usulan)+'\',\'DITOLAK\')">Tolak</button></div></td>':'<td><span class="muted">Sudah diproses</span></td>';
+        } else if(jenisFormAdminAktif==="penggunaan"&&String(row.Jenis_Form||"").toUpperCase()==="RUANG RAPAT"){
+          const status=String(row.Status||"").toUpperCase();
+          aksi=status==="MENUNGGU PERSETUJUAN"?'<td><div class="action-buttons"><button class="btn btn-success" onclick="aksiRuangRapatAdmin(&quot;'+escapeHTML(row.ID_Penggunaan)+'&quot;,&quot;DISETUJUI&quot;)">Setujui</button><button class="btn btn-danger" onclick="aksiRuangRapatAdmin(&quot;'+escapeHTML(row.ID_Penggunaan)+'&quot;,&quot;DITOLAK&quot;)">Tolak</button></div></td>':'<td><span class="muted">'+escapeHTML(status||"Sudah diproses")+'</span></td>';
         } else if(jenisFormAdminAktif==="rusak"){
           const status=String(row.Status||"").toUpperCase(), tingkat=String(row.Tingkat_Kerusakan||"").toUpperCase();
           if(tingkat==="RUSAK BERAT")aksi='<td><strong style="color:#b91c1c">Usul Penghapusan</strong></td>';
@@ -2903,9 +2906,18 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
           else if(status==="SEDANG DIPERBAIKI")aksi='<td><button class="btn btn-success" onclick="aksiRusakAdmin(\''+escapeHTML(row.ID_Pelaporan_Rusak)+'\',\'SELESAI\')">Tandai Selesai</button></td>';
           else aksi='<td><span class="muted">'+escapeHTML(status||"-")+'</span></td>';
         }
+        if(adaAksi&&!aksi)aksi="<td>-</td>";
         return "<tr>"+cells+aksi+"</tr>";
       }).join("");
       el("formAdminCount").textContent="Menampilkan "+rows.length+" data";
+    }
+    async function aksiRuangRapatAdmin(id,keputusan){
+      const setuju=keputusan==="DISETUJUI";
+      const data=await dialogAplikasi({title:setuju?"Persetujuan Pemakaian Ruang Rapat":"Penolakan Pemakaian Ruang Rapat",description:"Masukkan keterangan admin untuk "+(setuju?"persetujuan":"penolakan")+" pengajuan ini.",icon:setuju?"✓":"!",danger:!setuju,okText:setuju?"Setujui Pemakaian":"Tolak Pengajuan",withValues:true,html:'<label>Keterangan Admin *</label><textarea data-dialog-field="catatan" rows="4" required placeholder="Tuliskan keterangan admin"></textarea>'});
+      if(!data)return;if(!String(data.catatan||"").trim()){tampilToast("Keterangan admin wajib diisi.",true);return;}
+      google.script.run.withSuccessHandler(r=>{tampilToast(r.pesan||"Status pengajuan ruang rapat diperbarui.");muatSemuaFormulirAdmin();})
+        .withFailureHandler(e=>tampilToast(e.message||"Gagal memproses pengajuan ruang rapat.",true))
+        .prosesPengajuanRuangRapatAdmin(tokenAdmin,id,keputusan,String(data.catatan).trim());
     }
     async function aksiUsulanAdmin(id, keputusan){
       const label=keputusan==="DISETUJUI"?"persetujuan":"penolakan";
@@ -2936,7 +2948,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
 
     let laporanAktifRows=[],laporanAktifCols=[],laporanAktifTitle="";
     const definisiLaporanBMN={
-      penggunaan:{method:"getDataPenggunaanBarangAdmin",date:"Tanggal",title:"Laporan Penggunaan Barang",cols:[["ID_Penggunaan","ID Penggunaan"],["Tanggal","Tanggal"],["Jenis_Form","Jenis Form"],["Jenis_ATK","Jenis ATK"],["Nama_Barang","Nama Barang"],["Nama_Pemakai","Nama Pemakai"],["Jumlah","Jumlah"],["Status","Status"]]},
+      penggunaan:{method:"getDataPenggunaanBarangAdmin",date:"Tanggal",title:"Laporan Penggunaan Barang",cols:[["ID_Penggunaan","ID Penggunaan"],["Tanggal","Tanggal"],["Jenis_Form","Jenis Form"],["Jenis_ATK","Jenis ATK"],["Nama_Barang","Nama Barang"],["Nama_Pemakai","Nama Pemakai"],["Jumlah","Jumlah"],["Alasan_Pemakaian","Alasan Pemakaian"],["Tanggal_Pakai","Tanggal Pakai"],["Jam_Pakai","Jam Pakai"],["Tanggal_Selesai","Tanggal Selesai"],["Jam_Selesai","Jam Selesai"],["Status","Status"],["Keterangan_Admin","Keterangan Admin"]]},
       usulan:{method:"getDataUsulanATKAdmin",date:"Waktu_Input",title:"Laporan Usulan Pengadaan BMN dan Operasional",cols:[["ID_Usulan","ID Usulan"],["Waktu_Input","Tanggal Pengajuan"],["Nama_Pengusul","Nama Pengusul"],["Jenis_Usulan_Pengadaan","Jenis Usulan Pengadaan"],["Nama_Barang","Nama Barang"],["Jumlah","Jumlah"],["Spesifikasi","Spesifikasi"],["Perkiraan_Harga_Satuan","Perkiraan Harga Satuan"],["Alasan_Kebutuhan","Alasan Kebutuhan"],["Status","Status"]]},
       pemeliharaan:{method:"getDataPemeliharaanAdmin",date:"Tanggal_Pemeliharaan",title:"Laporan Pemeliharaan Aset",cols:[["ID_Pemeliharaan","ID Pemeliharaan"],["Tanggal_Pemeliharaan","Tanggal"],["Tipe_Form","Jenis Formulir"],["Kategori_Aset","Kategori Aset"],["Nama_Barang","Nama Barang"],["Jenis_Pemeliharaan","Jenis Pemeliharaan"],["Temuan","Temuan / Checklist"],["Hasil_Pemeliharaan","Hasil Pemeliharaan"],["Keterangan_Pemeriksaan","Catatan / Tindak Lanjut"],["Petugas_Pemeliharaan","Petugas"],["Dokumentasi_URL","Foto Dokumentasi"],["Status","Status"]]},
       pemindahan:{method:"getDataPemindahanBarangAdmin",date:"Waktu_Input",title:"Laporan Pemindahan Barang",cols:[["ID_Pemindahan","ID Pemindahan"],["Waktu_Input","Tanggal Pengajuan"],["Nama_Penanggung_Jawab_Ruang","Penanggung Jawab Ruang"],["NIP","NIP"],["Nama_Barang_Merk","Nama Barang / Merk"],["Jumlah","Jumlah"],["Kondisi","Kondisi"],["Ruang_Asal","Ruang Asal"],["Ruang_Tujuan","Ruang Tujuan"],["Alasan_Pemindahan","Alasan Pemindahan"],["Status","Status"]]},
