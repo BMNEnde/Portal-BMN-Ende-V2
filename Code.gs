@@ -615,6 +615,9 @@ function doPost(e) {
       ajukanPeminjamanPublik: ajukanPeminjamanPublik,
       getReferensiFormPublik: getReferensiFormPublik,
       kirimPenggunaanBarang: kirimPenggunaanBarang,
+      kirimPengajuanRuangRapat: kirimPengajuanRuangRapat,
+      prosesPengajuanRuangRapatAdmin: prosesPengajuanRuangRapatAdmin,
+      getProgresPemakaianRuangRapatPublik: getProgresPemakaianRuangRapatPublik,
       kirimUsulanATKOperasional: kirimUsulanATKOperasional,
       kirimPemeliharaanAset: kirimPemeliharaanAset,
       kirimPemeliharaanTerpadu: kirimPemeliharaanTerpadu,
@@ -1523,7 +1526,7 @@ function tesKoneksiDatabaseV2() {
    ========================================================= */
 
 const JENIS_FORM_PENGGUNAAN_ = [
-  "ATK", "BAKU MIKROBA", "BAKU PEMBANDING", "REAGEN MEDIA"
+  "ATK", "BAKU MIKROBA", "BAKU PEMBANDING", "REAGEN MEDIA", "GAS", "ALAT GELAS", "RUANG RAPAT"
 ];
 const PERNYATAAN_PENGGUNAAN_ = "Saya bersedia menggunakan barang tersebut sesuai dengan kebutuhan dan ketentuan, mencatat setiap pemakaian dengan benar, serta bertanggung jawab atas penggunaan yang tidak sesuai prosedur.";
 const PERNYATAAN_USULAN_ = "Saya menyatakan bahwa usulan pengadaan ini disampaikan dengan sebenar-benarnya dan dapat dipertanggungjawabkan.";
@@ -1704,6 +1707,53 @@ function kirimPenggunaanBarang(data) {
   sh.getRange(sh.getLastRow()+1,1,rows.length,kolom).setValues(rows);
   return {berhasil:true,pesan:hasil.length + " barang berhasil dikirim.",id:prefix,jumlahItem:hasil.length};
 }
+
+function pastikanKolomPenggunaanRuangRapat_() {
+  const sh=sheetBMN_("Data_Penggunaan_Barang",["ID_Penggunaan","Waktu_Input","Jenis_Form","Jenis_ATK","Nama_Barang","Nama_Pemakai","Tanggal","Jumlah","Pernyataan","Status"]);
+  const header=sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(x=>String(x).trim());
+  ["Alasan_Pemakaian","Tanggal_Pakai","Jam_Pakai","Tanggal_Selesai","Jam_Selesai","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"].forEach(n=>{if(!header.includes(n)){sh.getRange(1,sh.getLastColumn()+1).setValue(n);header.push(n);}});
+  return {sheet:sh,header:header};
+}
+function kirimPengajuanRuangRapat(data) {
+  if(!data||typeof data!=="object")throw new Error("Data pengajuan tidak valid.");
+  const nama=String(data.nama||"").trim(),alasan=String(data.alasan||"").trim();
+  const mulai=String(data.tanggalPakai||"").trim(),jamMulai=String(data.jamPakai||"").trim();
+  const selesai=String(data.tanggalSelesai||"").trim(),jamSelesai=String(data.jamSelesai||"").trim();
+  const hariIni=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"yyyy-MM-dd");
+  if(!nama||!alasan||!tanggalISOValidBMN_(mulai)||!tanggalISOValidBMN_(selesai)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(jamMulai)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(jamSelesai))throw new Error("Lengkapi seluruh data pemakaian ruang rapat dengan benar.");
+  if(mulai<hariIni||selesai<hariIni)throw new Error("Tanggal pemakaian tidak boleh sebelum hari ini.");
+  if(selesai<mulai||(selesai===mulai&&jamSelesai<=jamMulai))throw new Error("Waktu selesai harus setelah waktu mulai.");
+  const d=pastikanKolomPenggunaanRuangRapat_(),sh=d.sheet,headers=d.header;
+  const id="RRG"+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"yyyyMMddHHmmss")+Math.floor(100+Math.random()*900);
+  const nilai={ID_Penggunaan:id,Waktu_Input:new Date(),Jenis_Form:"RUANG RAPAT",Jenis_ATK:"",Nama_Barang:"RUANG RAPAT",Nama_Pemakai:nama,Tanggal:new Date(mulai+"T12:00:00"),Jumlah:"",Pernyataan:"",Status:"MENUNGGU PERSETUJUAN",Alasan_Pemakaian:alasan,Tanggal_Pakai:new Date(mulai+"T12:00:00"),Jam_Pakai:jamMulai,Tanggal_Selesai:new Date(selesai+"T12:00:00"),Jam_Selesai:jamSelesai,Keterangan_Admin:"",Admin_Pemeriksa:"",Waktu_Pemeriksaan:""};
+  const row=Array(headers.length).fill("");headers.forEach((h,i)=>{if(Object.prototype.hasOwnProperty.call(nilai,h))row[i]=nilai[h];});
+  sh.getRange(sh.getLastRow()+1,1,1,row.length).setValues([row]);
+  return {berhasil:true,pesan:"Pengajuan pemakaian ruang rapat berhasil dikirim dan menunggu persetujuan admin.",id:id};
+}
+function prosesPengajuanRuangRapatAdmin(token,idPengajuan,keputusan,keterangan) {
+  const admin=wajibAdminBMN_(token),d=pastikanKolomPenggunaanRuangRapat_(),sh=d.sheet,ix={};
+  d.header.forEach((h,i)=>ix[h]=i);
+  const rows=sh.getDataRange().getValues(),pos=rows.findIndex((r,i)=>i>0&&String(r[ix.ID_Penggunaan]||"")===String(idPengajuan));
+  if(pos<1||String(rows[pos][ix.Jenis_Form]||"").toUpperCase()!=="RUANG RAPAT")throw new Error("Pengajuan ruang rapat tidak ditemukan.");
+  if(String(rows[pos][ix.Status]||"").toUpperCase()!=="MENUNGGU PERSETUJUAN")throw new Error("Pengajuan ruang rapat ini sudah diproses.");
+  const hasil=String(keputusan||"").toUpperCase(),catatan=String(keterangan||"").trim();
+  if(!["DISETUJUI","DITOLAK"].includes(hasil))throw new Error("Keputusan admin tidak valid.");
+  if(!catatan)throw new Error("Keterangan admin wajib diisi.");
+  sh.getRange(pos+1,ix.Status+1).setValue(hasil);sh.getRange(pos+1,ix.Keterangan_Admin+1).setValue(catatan);
+  sh.getRange(pos+1,ix.Admin_Pemeriksa+1).setValue(admin.username||admin.nama||"ADMIN");sh.getRange(pos+1,ix.Waktu_Pemeriksaan+1).setValue(new Date());
+  SpreadsheetApp.flush();return {berhasil:true,pesan:"Pengajuan ruang rapat berhasil "+(hasil==="DISETUJUI"?"disetujui.":"ditolak.")};
+}
+function getProgresPemakaianRuangRapatPublik() {
+  const sh=getDatabase().getSheetByName("Data_Penggunaan_Barang");if(!sh||sh.getLastRow()<2)return [];
+  const d=pastikanKolomPenggunaanRuangRapat_(),ix={};d.header.forEach((h,i)=>ix[h]=i);
+  return sh.getDataRange().getValues().slice(1).filter(r=>String(r[ix.Jenis_Form]||"").toUpperCase()==="RUANG RAPAT").map(r=>({
+    id:String(r[ix.ID_Penggunaan]||""),nama:String(r[ix.Nama_Pemakai]||""),alasan:String(r[ix.Alasan_Pemakaian]||""),
+    tanggalPakai:nilaiTanggalBMN_(r[ix.Tanggal_Pakai]),jamPakai:String(r[ix.Jam_Pakai]||""),
+    tanggalSelesai:nilaiTanggalBMN_(r[ix.Tanggal_Selesai]),jamSelesai:String(r[ix.Jam_Selesai]||""),
+    status:String(r[ix.Status]||""),keterangan:String(r[ix.Keterangan_Admin]||"")
+  })).reverse();
+}
+
 function kirimUsulanATKOperasional(data) {
   if (!data || typeof data !== "object") throw new Error("Data formulir tidak valid.");
   const nama = String(data.namaPengusul || "").trim();
