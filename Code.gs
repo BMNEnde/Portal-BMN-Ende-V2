@@ -155,7 +155,7 @@ function setupDatabase() {
     ],
 
     Data_Usulan_ATK_Operasional: [
-      "ID_Usulan", "Waktu_Input", "Nama_Pengusul", "Nama_Barang",
+      "ID_Usulan", "Waktu_Input", "Nama_Pengusul", "Jenis_Usulan_Pengadaan", "Nama_Barang",
       "Jumlah", "Spesifikasi", "Perkiraan_Harga_Satuan",
       "Alasan_Kebutuhan", "Foto_Produk_URL", "Pernyataan", "Status",
       "Keterangan_Admin", "Admin_Pemeriksa", "Waktu_Pemeriksaan"
@@ -1712,7 +1712,7 @@ function kirimUsulanATKOperasional(data) {
     perkiraanHargaSatuan:data.perkiraanHargaSatuan, alasanKebutuhan:data.alasanKebutuhan,
     linkPengadaan:data.linkPengadaan, fotoProduk:data.fotoProduk
   }];
-  if (!nama || !items.length) throw new Error("Isi nama pengusul dan tambahkan minimal satu item.");
+  const jenisUsulan=String(data.jenisUsulanPengadaan||"").trim();\n  if (!nama || !jenisUsulan || !items.length) throw new Error("Isi nama pengusul, jenis usulan pengadaan, dan tambahkan minimal satu item.");
   if (items.length > 30) throw new Error("Maksimal 30 item dalam satu pengajuan.");
 
   const parsed = items.map((item,index) => {
@@ -1731,7 +1731,7 @@ function kirimUsulanATKOperasional(data) {
   });
 
   const sh=sheetBMN_("Data_Usulan_ATK_Operasional",[
-    "ID_Usulan","Waktu_Input","Nama_Pengusul","Nama_Barang","Jumlah",
+    "ID_Usulan","Waktu_Input","Nama_Pengusul","Jenis_Usulan_Pengadaan","Nama_Barang","Jumlah",
     "Spesifikasi","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Foto_Produk_URL","Link_Pengadaan","Pernyataan","Status"
   ]);
   const headers=pastikanKolomWorkflowBMN_(sh,["Foto_Produk_URL","Link_Pengadaan","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"]);
@@ -1740,7 +1740,7 @@ function kirimUsulanATKOperasional(data) {
   const records=parsed.map((item,index)=>{
     const fotoUrl=item.foto?simpanFotoProdukUsulan_(item.foto):"";
     const id=prefix+"-"+String(index+1).padStart(2,"0");
-    const record={ID_Usulan:id,Waktu_Input:waktu,Nama_Pengusul:nama,Nama_Barang:item.barang,Jumlah:item.jumlah,
+    const record={ID_Usulan:id,Waktu_Input:waktu,Nama_Pengusul:nama,Jenis_Usulan_Pengadaan:jenisUsulan,Nama_Barang:item.barang,Jumlah:item.jumlah,
       Spesifikasi:item.spesifikasi,Perkiraan_Harga_Satuan:item.hargaTampilan,Alasan_Kebutuhan:item.alasan,
       Foto_Produk_URL:fotoUrl,Link_Pengadaan:item.link,Pernyataan:PERNYATAAN_USULAN_,Status:"PROSES TELAAH",
       Keterangan_Admin:"",Admin_Pemeriksa:"",Waktu_Pemeriksaan:""};
