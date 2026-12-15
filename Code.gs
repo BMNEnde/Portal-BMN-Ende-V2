@@ -1714,13 +1714,27 @@ function pastikanKolomPenggunaanRuangRapat_() {
   ["Alasan_Pemakaian","Tanggal_Pakai","Jam_Pakai","Tanggal_Selesai","Jam_Selesai","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"].forEach(n=>{if(!header.includes(n)){sh.getRange(1,sh.getLastColumn()+1).setValue(n);header.push(n);}});
   return {sheet:sh,header:header};
 }
+function tanggalRuangRapatValid_(nilai) {
+  const s=String(nilai||"").trim(),m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if(!m)return false;
+  const y=Number(m[1]),bulan=Number(m[2]),hari=Number(m[3]);
+  const d=new Date(Date.UTC(y,bulan-1,hari));
+  return d.getUTCFullYear()===y&&d.getUTCMonth()===bulan-1&&d.getUTCDate()===hari;
+}
 function kirimPengajuanRuangRapat(data) {
   if(!data||typeof data!=="object")throw new Error("Data pengajuan tidak valid.");
   const nama=String(data.nama||"").trim(),alasan=String(data.alasan||"").trim();
-  const mulai=String(data.tanggalPakai||"").trim(),jamMulai=String(data.jamPakai||"").trim();
-  const selesai=String(data.tanggalSelesai||"").trim(),jamSelesai=String(data.jamSelesai||"").trim();
+  const mulai=String(data.tanggalPakai||"").trim(),jamMulai=String(data.jamPakai||"").trim().slice(0,5);
+  const selesai=String(data.tanggalSelesai||"").trim(),jamSelesai=String(data.jamSelesai||"").trim().slice(0,5);
   const hariIni=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"yyyy-MM-dd");
-  if(!nama||!alasan||!tanggalISOValidBMN_(mulai)||!tanggalISOValidBMN_(selesai)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(jamMulai)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(jamSelesai))throw new Error("Lengkapi seluruh data pemakaian ruang rapat dengan benar.");
+  const kurang=[];
+  if(!nama)kurang.push("Nama");
+  if(!alasan)kurang.push("Alasan Pemakaian");
+  if(!tanggalRuangRapatValid_(mulai))kurang.push("Tanggal Pakai");
+  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(jamMulai))kurang.push("Jam Pakai");
+  if(!tanggalRuangRapatValid_(selesai))kurang.push("Tanggal Selesai");
+  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(jamSelesai))kurang.push("Jam Selesai");
+  if(kurang.length)throw new Error("Data ruang rapat belum valid: "+kurang.join(", ")+". Periksa kembali tanggal dan jam.");
   if(mulai<hariIni||selesai<hariIni)throw new Error("Tanggal pemakaian tidak boleh sebelum hari ini.");
   if(selesai<mulai||(selesai===mulai&&jamSelesai<=jamMulai))throw new Error("Waktu selesai harus setelah waktu mulai.");
   const d=pastikanKolomPenggunaanRuangRapat_(),sh=d.sheet,headers=d.header;
