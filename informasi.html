@@ -24,11 +24,12 @@
 <body>
 <div class="wrap">
  <div class="top"><a href="./index.html">← Kembali ke Portal BMN</a><strong>Balai POM di Ende</strong></div>
- <header class="hero"><h1>Informasi & Progres BMN</h1><p>Pantau informasi barang yang sedang dipinjam, progres usulan pengadaan ATK dan Operasional, serta tindak lanjut pengaduan BMN rusak.</p></header>
+ <header class="hero"><h1>Informasi & Progres BMN</h1><p>Pantau informasi peminjaman BMN, usulan pengadaan, pengaduan barang rusak, serta status pengajuan pemakaian ruang rapat.</p></header>
  <div class="tabs" role="tablist">
   <button class="tab active" data-view="dipinjam" type="button">1. Data BMN yang Dipinjam</button>
   <button class="tab" data-view="usulan" type="button">2. Data Usulan Pengadaan ATK dan Operasional</button>
   <button class="tab" data-view="rusak" type="button">3. Progres Pengaduan BMN Rusak</button>
+  <button class="tab" data-view="ruangrapat" type="button">4. Pemakaian Ruang Rapat</button>
  </div>
  <section class="panel">
   <div class="panel-head"><h2 id="panelTitle">Data BMN yang Dipinjam</h2><button class="refresh" id="refreshBtn" type="button">↻ Muat Ulang</button></div>
@@ -130,10 +131,11 @@ let active="dipinjam";
 const views={
  dipinjam:{title:"Data BMN yang Dipinjam",method:"getDataBMNDipinjamPublik",cols:[["kode","Kode BMN"],["nup","NUP"],["barang","Nama Barang"],["merk","Merk"],["tipe","Tipe / Model"],["jenis","Jenis BMN"],["tanggalPinjam","Tanggal Pinjam"],["rencanaKembali","Rencana Kembali"]]},
  usulan:{title:"Data Usulan ATK dan Operasional",method:"getProgresUsulanATKPublik",cols:[["id","ID Usulan"],["tanggal","Tanggal Pengajuan"],["namaPengusul","Nama Pengusul"],["barang","Nama Barang"],["jumlah","Jumlah"],["status","Status Progres"],["keterangan","Keterangan Admin"]]},
- rusak:{title:"Progres Pengaduan BMN Rusak",method:"getProgresPengaduanRusakPublik",cols:[["id","ID Pengaduan"],["tanggal","Tanggal"],["barang","Nama Barang / Merk"],["tingkat","Tingkat Kerusakan"],["lokasi","Lokasi"],["status","Status Progres"],["keterangan","Keterangan Admin"]]}
+ rusak:{title:"Progres Pengaduan BMN Rusak",method:"getProgresPengaduanRusakPublik",cols:[["id","ID Pengaduan"],["tanggal","Tanggal"],["barang","Nama Barang / Merk"],["tingkat","Tingkat Kerusakan"],["lokasi","Lokasi"],["status","Status Progres"],["keterangan","Keterangan Admin"]]},
+ ruangrapat:{title:"Informasi Pemakaian Ruang Rapat",method:"getProgresPemakaianRuangRapatPublik",cols:[["nama","Nama"],["alasan","Alasan Pemakaian"],["tanggalPakai","Tanggal Pakai"],["jamPakai","Jam Pakai"],["tanggalSelesai","Tanggal Selesai"],["jamSelesai","Jam Selesai"],["status","Status Persetujuan"],["keterangan","Keterangan Admin"]]}
 };
 function esc(v){return String(v==null||v===""?"-":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
-function badge(v){const s=String(v||"").toUpperCase();const cls=s==="PROSES TELAAH"?"yellow":s==="DISETUJUI"||s==="SEDANG DIPERBAIKI"?"green":s==="DITOLAK"||s==="USUL PENGHAPUSAN"?"red":s==="SELESAI DIPERBAIKI"?"blue":"gray";return '<span class="status '+cls+'">'+esc(v)+'</span>';}
+function badge(v){const s=String(v||"").toUpperCase();const cls=s==="PROSES TELAAH"||s==="MENUNGGU PERSETUJUAN"?"yellow":s==="DISETUJUI"||s==="SEDANG DIPERBAIKI"?"green":s==="DITOLAK"||s==="USUL PENGHAPUSAN"?"red":s==="SELESAI DIPERBAIKI"?"blue":"gray";return '<span class="status '+cls+'">'+esc(v)+'</span>';}
 function render(rows){
  const d=views[active];$("panelTitle").textContent=d.title;
  $("head").innerHTML="<tr>"+d.cols.map(c=>"<th>"+esc(c[1])+"</th>").join("")+"</tr>";
