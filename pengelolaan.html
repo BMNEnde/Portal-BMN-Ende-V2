@@ -208,10 +208,18 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
       <form id="usageForm"><div class="grid">
         <div class="field full"><label for="jenisForm">Jenis Formulir *</label><select id="jenisForm" required><option value="">Memuat jenis formulir...</option></select></div>
         <div class="field hidden" id="atkWrap"><label for="jenisATK">Jenis ATK *</label><select id="jenisATK"><option value="">Pilih jenis ATK</option></select></div>
-        <div class="field full"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><label style="margin:0">Daftar Barang yang Digunakan *</label><button type="button" class="btn-tambah-barang" id="tambahItemPenggunaan">+ Tambah Barang</button></div><div id="daftarItemPenggunaan" style="display:grid;gap:12px;margin-top:12px"></div><small style="color:var(--muted)">Pilih satu atau beberapa barang dari jenis formulir yang sama. Jumlah dan satuan diisi untuk setiap barang.</small></div>
-        <div class="field"><label for="namaPemakai">Nama Pemakai *</label><input id="namaPemakai" required maxlength="150" placeholder="Masukkan nama lengkap"></div>
-        <div class="field"><label for="tanggal">Tanggal *</label><input id="tanggal" type="date" required></div>
-      </div><label class="statement"><input id="pernyataanPenggunaan" type="checkbox" required><span>Saya bersedia menggunakan barang tersebut sesuai dengan kebutuhan dan ketentuan, mencatat setiap pemakaian dengan benar, serta bertanggung jawab atas penggunaan yang tidak sesuai prosedur.</span></label>
+        <div class="field full" id="usageItemsWrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><label style="margin:0">Daftar Barang yang Digunakan *</label><button type="button" class="btn-tambah-barang" id="tambahItemPenggunaan">+ Tambah Barang</button></div><div id="daftarItemPenggunaan" style="display:grid;gap:12px;margin-top:12px"></div><small style="color:var(--muted)">Pilih satu atau beberapa barang dari jenis formulir yang sama. Jumlah dan satuan diisi untuk setiap barang.</small></div>
+        <div class="field" id="usageNameWrap"><label for="namaPemakai">Nama Pemakai *</label><input id="namaPemakai" required maxlength="150" placeholder="Masukkan nama lengkap"></div>
+        <div class="field" id="usageDateWrap"><label for="tanggal">Tanggal *</label><input id="tanggal" type="date" required></div>
+        <div class="field full hidden" id="roomBookingWrap"><div class="grid">
+          <div class="field"><label for="namaPemakaiRuang">Nama *</label><input id="namaPemakaiRuang" maxlength="150" placeholder="Nama pemohon"></div>
+          <div class="field full"><label for="alasanRuang">Alasan Pemakaian *</label><textarea id="alasanRuang" rows="3" placeholder="Jelaskan keperluan penggunaan ruang rapat"></textarea></div>
+          <div class="field"><label for="tanggalPakaiRuang">Tanggal Pakai *</label><input id="tanggalPakaiRuang" type="date"></div>
+          <div class="field"><label for="jamPakaiRuang">Jam Pakai *</label><input id="jamPakaiRuang" type="time"></div>
+          <div class="field"><label for="tanggalSelesaiRuang">Tanggal Selesai *</label><input id="tanggalSelesaiRuang" type="date"></div>
+          <div class="field"><label for="jamSelesaiRuang">Jam Selesai *</label><input id="jamSelesaiRuang" type="time"></div>
+        </div><small class="hint">Tanggal pemakaian tidak boleh sebelum hari ini. Pengajuan akan ditelaah dan disetujui admin.</small></div>
+      </div><label class="statement" id="usageStatementWrap"><input id="pernyataanPenggunaan" type="checkbox" required><span>Saya bersedia menggunakan barang tersebut sesuai dengan kebutuhan dan ketentuan, mencatat setiap pemakaian dengan benar, serta bertanggung jawab atas penggunaan yang tidak sesuai prosedur.</span></label>
       <button class="submit" type="submit">Kirim Formulir Penggunaan</button></form>
     </section>
     <section id="proposal" class="hidden">
@@ -378,10 +386,15 @@ function updateSatuanItem(card){
  else if(units.length>1){units.forEach(u=>{const o=document.createElement("option");o.value=u;o.textContent=u;c.satuan.appendChild(o);});c.satuan.classList.remove("hidden");c.satuan.required=true;}
 }
 function updateBarang(){
- const jenis=$("jenisForm").value,atk=$("jenisATK").value,isAtk=jenis==="ATK";
+ const jenis=$("jenisForm").value,atk=$("jenisATK").value,isAtk=jenis==="ATK",isRuang=jenis==="RUANG RAPAT";
  $("atkWrap").classList.toggle("hidden",!isAtk);$("jenisATK").required=isAtk;
+ ["usageItemsWrap","usageNameWrap","usageDateWrap","usageStatementWrap"].forEach(id=>$(id).classList.toggle("hidden",isRuang));
+ $("roomBookingWrap").classList.toggle("hidden",!isRuang);
+ ["namaPemakai","tanggal","pernyataanPenggunaan"].forEach(id=>$(id).disabled=isRuang);
+ ["namaPemakaiRuang","alasanRuang","tanggalPakaiRuang","jamPakaiRuang","tanggalSelesaiRuang","jamSelesaiRuang"].forEach(id=>{$(id).required=isRuang;$(id).disabled=!isRuang;});
+ const t=today();$("tanggalPakaiRuang").min=t;$("tanggalSelesaiRuang").min=t;
  const wrap=$("daftarItemPenggunaan");wrap.innerHTML="";
- buatItemPenggunaan();
+ if(!isRuang)buatItemPenggunaan();
 }
 function loadReferences(){google.script.run.withSuccessHandler(function(data){refs=data||{};
 /* Referensi formulir umum dimuat lebih dahulu agar kegagalan modul pemeliharaan tidak mengganggu formulir lain. */
@@ -431,6 +444,12 @@ $("kirimMonitoring").addEventListener("click",()=>{const rows=[...$("daftarCheck
 
 $("jenisForm").addEventListener("change",updateBarang);$("jenisATK").addEventListener("change",updateBarang);$("tambahItemPenggunaan").addEventListener("click",buatItemPenggunaan);
 $("usageForm").addEventListener("submit",function(e){e.preventDefault();
+ if($("jenisForm").value==="RUANG RAPAT"){
+  const data={nama:$("namaPemakaiRuang").value.trim(),alasan:$("alasanRuang").value.trim(),tanggalPakai:$("tanggalPakaiRuang").value,jamPakai:$("jamPakaiRuang").value,tanggalSelesai:$("tanggalSelesaiRuang").value,jamSelesai:$("jamSelesaiRuang").value};
+  if(!data.nama||!data.alasan||!data.tanggalPakai||!data.jamPakai||!data.tanggalSelesai||!data.jamSelesai){message("Lengkapi seluruh data pemakaian ruang rapat.","err");return;}
+  if(data.tanggalSelesai<data.tanggalPakai||(data.tanggalSelesai===data.tanggalPakai&&data.jamSelesai<=data.jamPakai)){message("Tanggal dan jam selesai harus setelah waktu mulai pemakaian.","err");return;}
+  busy(this,true,"");google.script.run.withSuccessHandler(r=>{busy($("usageForm"),false,"Kirim Formulir Penggunaan");$("usageForm").reset();updateBarang();message((r.pesan||"Pengajuan ruang rapat berhasil dikirim.")+" Nomor: "+r.id,"ok");}).withFailureHandler(err=>{busy($("usageForm"),false,"Kirim Formulir Penggunaan");message(err.message||String(err),"err");}).kirimPengajuanRuangRapat(data);return;
+ }
  const items=[...document.querySelectorAll(".item-penggunaan")].map(card=>{const c=card._controls;return {namaBarang:c.barang.value,namaBarangLainnya:c.lainnya.value.trim(),satuan:c.satuan.value||c.satuanText.value,jumlah:c.jumlah.value};});
  if(items.some(x=>!x.namaBarang||!x.jumlah||Number(x.jumlah)<=0)){message("Lengkapi nama barang dan jumlah setiap item dengan benar.","err");return;}
  if(items.some(x=>x.namaBarang.toUpperCase()==="LAINNYA"&&!x.namaBarangLainnya)){message("Tuliskan nama barang untuk setiap pilihan Lainnya.","err");return;}
