@@ -391,6 +391,7 @@ function updateBarang(){
  ["usageItemsWrap","usageNameWrap","usageDateWrap","usageStatementWrap"].forEach(id=>$(id).classList.toggle("hidden",isRuang));
  $("roomBookingWrap").classList.toggle("hidden",!isRuang);
  ["namaPemakai","tanggal","pernyataanPenggunaan"].forEach(id=>$(id).disabled=isRuang);
+ $("usageItemsWrap").querySelectorAll("input,select,textarea,button").forEach(el=>el.disabled=isRuang);
  ["namaPemakaiRuang","alasanRuang","tanggalPakaiRuang","jamPakaiRuang","tanggalSelesaiRuang","jamSelesaiRuang"].forEach(id=>{$(id).required=isRuang;$(id).disabled=!isRuang;});
  const t=today();$("tanggalPakaiRuang").min=t;$("tanggalSelesaiRuang").min=t;
  const wrap=$("daftarItemPenggunaan");wrap.innerHTML="";
