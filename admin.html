@@ -2878,9 +2878,11 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
     });
     function formatRupiahAdmin(nilai){if(nilai===null||nilai===undefined||nilai==="")return "-";const raw=String(nilai).trim();const n=Number(raw.replace(/\./g,"").replace(",", "."));if(!Number.isFinite(n))return raw;return "Rp. "+new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(n);}
     function tampilkanFormAdmin(){
-      const cols=kolomFormAdmin[jenisFormAdminAktif], rows=dataFormAdmin[jenisFormAdminAktif]||[];
+      const rows=dataFormAdmin[jenisFormAdminAktif]||[];
+      const khususTIK=jenisFormAdminAktif==="pemeliharaan"&&rows.length>0&&rows.every(r=>String(r.Tipe_Form||"").toUpperCase()==="TIK");
+      const cols=khususTIK?["ID_Pemeliharaan","Waktu_Input","ID_Aset_Pemeliharaan","Nama_Barang","Tanggal_Pemeliharaan","Keterangan_Pemeriksaan","Petugas_Pemeliharaan","Status"]:kolomFormAdmin[jenisFormAdminAktif];
       const adaAksi = jenisFormAdminAktif==="usulan" || jenisFormAdminAktif==="rusak";
-      el("formAdminHead").innerHTML="<tr>"+cols.map(c=>"<th>"+escapeHTML(({Dokumentasi_URL:"Foto Dokumentasi",Foto_URL:"Foto Barang",Foto_Peminjaman_URL:"Foto Peminjaman",Foto_Produk_URL:"Foto Produk / Referensi"})[c]||c.replace(/_/g," "))+"</th>").join("")+(adaAksi?"<th>Aksi Admin</th>":"")+"</tr>";
+      el("formAdminHead").innerHTML="<tr>"+cols.map(c=>"<th>"+escapeHTML(({Dokumentasi_URL:"Foto Dokumentasi",Foto_URL:"Foto Barang",Foto_Peminjaman_URL:"Foto Peminjaman",Foto_Produk_URL:"Foto Produk / Referensi",Keterangan_Pemeriksaan:"Keterangan Pemeliharaan"})[c]||c.replace(/_/g," "))+"</th>").join("")+(adaAksi?"<th>Aksi Admin</th>":"")+"</tr>";
       if(!rows.length){el("formAdminBody").innerHTML='<tr><td colspan="'+(cols.length+(adaAksi?1:0))+'" class="empty-state">Belum ada data formulir yang masuk.</td></tr>';el("formAdminCount").textContent="0 data";return;}
       el("formAdminBody").innerHTML=rows.map(row=>{
         const cells=cols.map(c=>{
@@ -2944,7 +2946,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
     };
     const BULAN_MONITORING_BMN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     const CHECKLIST_MONITORING_BMN={
-      APAR:["Cek kondisi fisik APAR","Cek posisi dan aksesibilitas APAR","Cek tekanan APAR (indikator zona hijau)","Cek segel dan pin pengaman APAR","Cek selang dan nozzle APAR","Cek label dan petunjuk penggunaan APAR","Cek masa berlaku APAR","Bersihkan tabung APAR dari debu dan kotoran","Cek kondisi bracket/dudukan APAR","Laporkan APAR yang rusak atau kedaluwarsa"],
+      APAR:["Cek kondisi fisik APAR","Cek posisi dan aksesibilitas APAR","Cek tekanan APAR (indikator zona hijau)","Cek segel dan pin pengaman APAR","Cek selang dan nozzle APAR","Cek label dan petunjuk penggunaan APAR","Cek masa berlaku APAR","Bersihkan tabung APAR dari debu dan kotoran","Cek kondisi bracket/dudukan APAR"],
       P3K:["Cek kondisi fisik kotak P3K","Cek ketersediaan perlengkapan P3K","Cek masa kedaluwarsa obat dan perlengkapan P3K","Cek kebersihan kotak P3K","Lengkapi perlengkapan P3K yang berkurang","Ganti perlengkapan P3K yang rusak/kedaluwarsa","Laporkan kekurangan atau kerusakan APAR dan P3K"]
     };
     let laporanMatriksMonitoring=false;
@@ -2963,22 +2965,23 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
           const ix=kegiatan.findIndex(k=>k.toLowerCase()===nama);
           if(ix<0)return;
           const st=String(c.status||"").toUpperCase();
-          status[ix+"_"+bulan]=status[ix+"_"+bulan]==="SUDAH"?"SUDAH":st;
-          if(st==="BELUM"){
+          const stNormal=({"SUDAH":"SESUAI","BELUM":"TIDAK_SESUAI"}[st]||st);
+          status[ix+"_"+bulan]=status[ix+"_"+bulan]==="SESUAI"?"SESUAI":stNormal;
+          if(["BELUM","TIDAK_SESUAI"].includes(st)){
             const tgl=tanggal?new Date(tanggal).toLocaleDateString("id-ID"):"Tanggal tidak tercatat";
             const aset=String(r.Nama_Barang||"Aset tidak tercatat");
             const petugas=String(r.Petugas_Pemeliharaan||"Petugas tidak tercatat");
-            const alasanTeks=String(c.keterangan||"").trim()||"Alasan belum diisi pada data lama";
+            const alasanTeks=String(c.keterangan||"").trim()||"Keterangan belum diisi pada data lama";
             const detail=bulanNama[bulan]+" ("+tgl+") · "+aset+" · Petugas: "+petugas+" · Alasan: "+alasanTeks;
             if(!alasan[ix])alasan[ix]=[];
             if(!alasan[ix].includes(detail))alasan[ix].push(detail);
           }
         });
       });
-      const cols=[["Kegiatan","Kegiatan"],...BULAN_MONITORING_BMN.map((b,i)=>[String(i),b]),["Keterangan_Belum","Keterangan Pemeriksaan Belum"]];
+      const cols=[["Kegiatan","Kegiatan"],...BULAN_MONITORING_BMN.map((b,i)=>[String(i),b]),["Keterangan_Belum","Keterangan Tidak Sesuai"]];
       const matrix=kegiatan.map((k,i)=>{
         const row={Kegiatan:k,Keterangan_Belum:(alasan[i]||[]).join("\n")};
-        BULAN_MONITORING_BMN.forEach((b,m)=>{row[String(m)]=status[i+"_"+m]==="SUDAH"?"☑":status[i+"_"+m]==="BELUM"?"☐":"";});
+        BULAN_MONITORING_BMN.forEach((b,m)=>{row[String(m)]=status[i+"_"+m]==="SESUAI"?"☑":status[i+"_"+m]==="TIDAK_SESUAI"?"☐":"";});
         return row;
       });
       return {cols,rows:matrix};
@@ -2997,7 +3000,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
         google.script.run.withSuccessHandler(r=>{const rows=r&&Array.isArray(r.rows)?r.rows:[];laporanAktifRows=rows;laporanAktifCols=cols;laporanAktifTitle="Laporan Peminjaman BMN";renderLaporanBMN(rows,cols);ringkasanLaporanBMN(rows,kind);el("reportFootnote").textContent="Periode "+el("reportMonth").selectedOptions[0].text+" "+tahun+" · "+rows.length+" transaksi berdasarkan tanggal peminjaman.";}).withFailureHandler(e=>{el("reportTableBody").innerHTML='<tr><td>'+escapeHTML(e.message||"Gagal memuat laporan")+'</td></tr>';tampilToast(e.message||"Gagal memuat laporan",true);}).getLaporanPeminjamanBulanan(tokenAdmin,bulan,tahun);return;
       }
       const def=definisiLaporanBMN[kind];if(!def)return;
-      google.script.run.withSuccessHandler(all=>{let rows=(Array.isArray(all)?all:[]).filter(r=>periodeTanggalBMN(r[def.date])===key);if(kind==="rusak_selesai")rows=rows.filter(r=>String(r.Status||"").toUpperCase()==="SELESAI DIPERBAIKI");laporanMatriksMonitoring=false;if(kind==="penggunaan"&&usage)rows=rows.filter(r=>String(r.Jenis_Form||"").toUpperCase()===usage.toUpperCase());if(kind==="pemeliharaan"&&maintenanceType){rows=(Array.isArray(all)?all:[]).filter(r=>{const tipe=String(r.Tipe_Form||"").toUpperCase(),kat=String(r.Kategori_Aset||"").toUpperCase();if(maintenanceType==="APAR"||maintenanceType==="P3K")return kat===maintenanceType&&String(r.Tanggal_Pemeliharaan||"").startsWith(tahun+"-");if(maintenanceType==="TIK")return tipe==="TIK"&&periodeTanggalBMN(r[def.date])===key;return (tipe==="NON_TIK"||!tipe)&&periodeTanggalBMN(r[def.date])===key;});if(maintenanceType==="APAR"||maintenanceType==="P3K"){const matriks=buatMatriksMonitoringBMN(rows,maintenanceType,tahun);rows=matriks.rows;laporanAktifCols=matriks.cols;laporanMatriksMonitoring=true;laporanAktifTitle="Monitoring Pemeliharaan "+(maintenanceType==="APAR"?"APAR":"Kotak P3K")+" Tahun "+tahun;}else laporanAktifCols=def.cols;}else laporanAktifCols=def.cols;laporanAktifRows=rows;if(!laporanMatriksMonitoring)laporanAktifTitle=def.title;renderLaporanBMN(rows,laporanAktifCols);ringkasanLaporanBMN(rows,kind);el("reportFootnote").textContent=laporanMatriksMonitoring?"Rekap tahunan "+maintenanceType+" "+tahun+" · tanda centang menunjukkan checklist Sudah.":"Periode "+el("reportMonth").selectedOptions[0].text+" "+tahun+" · "+rows.length+" catatan."+(kind==="penggunaan"?(usage?" Filter jenis: "+usage+".":" Seluruh jenis form penggunaan."):"")+(kind==="pemeliharaan"?(maintenanceType?" Filter: "+maintenanceType+".":" Seluruh jenis pemeliharaan."):"");}).withFailureHandler(e=>{el("reportTableBody").innerHTML='<tr><td>'+escapeHTML(e.message||"Gagal memuat laporan")+'</td></tr>';tampilToast(e.message||"Gagal memuat laporan",true);})[def.method](tokenAdmin);
+      google.script.run.withSuccessHandler(all=>{let rows=(Array.isArray(all)?all:[]).filter(r=>periodeTanggalBMN(r[def.date])===key);if(kind==="rusak_selesai")rows=rows.filter(r=>String(r.Status||"").toUpperCase()==="SELESAI DIPERBAIKI");laporanMatriksMonitoring=false;if(kind==="penggunaan"&&usage)rows=rows.filter(r=>String(r.Jenis_Form||"").toUpperCase()===usage.toUpperCase());if(kind==="pemeliharaan"&&maintenanceType){rows=(Array.isArray(all)?all:[]).filter(r=>{const tipe=String(r.Tipe_Form||"").toUpperCase(),kat=String(r.Kategori_Aset||"").toUpperCase();if(maintenanceType==="APAR"||maintenanceType==="P3K")return kat===maintenanceType&&String(r.Tanggal_Pemeliharaan||"").startsWith(tahun+"-");if(maintenanceType==="TIK")return tipe==="TIK"&&periodeTanggalBMN(r[def.date])===key;return (tipe==="NON_TIK"||!tipe)&&periodeTanggalBMN(r[def.date])===key;});if(maintenanceType==="APAR"||maintenanceType==="P3K"){const matriks=buatMatriksMonitoringBMN(rows,maintenanceType,tahun);rows=matriks.rows;laporanAktifCols=matriks.cols;laporanMatriksMonitoring=true;laporanAktifTitle="Monitoring Pemeliharaan "+(maintenanceType==="APAR"?"APAR":"Kotak P3K")+" Tahun "+tahun;}else if(maintenanceType==="TIK")laporanAktifCols=[["ID_Pemeliharaan","ID Pemeliharaan"],["Tanggal_Pemeliharaan","Tanggal"],["ID_Aset_Pemeliharaan","ID Aset"],["Nama_Barang","Nama Barang"],["Keterangan_Pemeriksaan","Keterangan Pemeliharaan"],["Petugas_Pemeliharaan","Petugas"],["Status","Status"]];else laporanAktifCols=def.cols;}else laporanAktifCols=def.cols;laporanAktifRows=rows;if(!laporanMatriksMonitoring)laporanAktifTitle=def.title;renderLaporanBMN(rows,laporanAktifCols);ringkasanLaporanBMN(rows,kind);el("reportFootnote").textContent=laporanMatriksMonitoring?"Rekap tahunan "+maintenanceType+" "+tahun+" · tanda centang menunjukkan checklist Sudah.":"Periode "+el("reportMonth").selectedOptions[0].text+" "+tahun+" · "+rows.length+" catatan."+(kind==="penggunaan"?(usage?" Filter jenis: "+usage+".":" Seluruh jenis form penggunaan."):"")+(kind==="pemeliharaan"?(maintenanceType?" Filter: "+maintenanceType+".":" Seluruh jenis pemeliharaan."):"");}).withFailureHandler(e=>{el("reportTableBody").innerHTML='<tr><td>'+escapeHTML(e.message||"Gagal memuat laporan")+'</td></tr>';tampilToast(e.message||"Gagal memuat laporan",true);})[def.method](tokenAdmin);
     }
     function eksporLaporanExcel(){
       if(!laporanAktifCols.length){tampilToast("Tampilkan laporan terlebih dahulu.",true);return;}
