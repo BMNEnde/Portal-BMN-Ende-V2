@@ -1712,7 +1712,8 @@ function kirimUsulanATKOperasional(data) {
     perkiraanHargaSatuan:data.perkiraanHargaSatuan, alasanKebutuhan:data.alasanKebutuhan,
     linkPengadaan:data.linkPengadaan, fotoProduk:data.fotoProduk
   }];
-  const jenisUsulan=String(data.jenisUsulanPengadaan||"").trim();\n  if (!nama || !jenisUsulan || !items.length) throw new Error("Isi nama pengusul, jenis usulan pengadaan, dan tambahkan minimal satu item.");
+  const jenisUsulan=String(data.jenisUsulanPengadaan||"").trim();
+  if (!nama || !jenisUsulan || !items.length) throw new Error("Isi nama pengusul, jenis usulan pengadaan, dan tambahkan minimal satu item.");
   if (items.length > 30) throw new Error("Maksimal 30 item dalam satu pengajuan.");
 
   const parsed = items.map((item,index) => {
