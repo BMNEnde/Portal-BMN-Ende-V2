@@ -1870,12 +1870,8 @@ function kirimPemeliharaanTerpadu(data) {
     items.forEach(x=>{
       const aset=refs.daftarPemeliharaanTIK.find(a=>a.id===String(x.id||""));
       if(!aset) throw new Error("Aset TIK tidak ditemukan atau tidak aktif pada Master_BMN.");
-      const statusPemeliharaan=String(x.pemeliharaan||"").toUpperCase();
-      if(!["YA","TIDAK"].includes(statusPemeliharaan)) throw new Error("Pilih Ya atau Tidak untuk setiap aset TIK.");
-      const ya=statusPemeliharaan==="YA";
       const ket=String(x.keterangan||"").trim();
-      if(ya&&!ket) throw new Error("Keterangan wajib diisi untuk aset yang dipelihara: "+aset.nama);
-      simpan(aset,"MESIN PERALATAN KHUSUS TIK",ya?"PEMELIHARAAN DILAKUKAN":"TIDAK DILAKUKAN",ya?ket:"Tidak dilakukan",ya?ket:"Tidak dilakukan","",ket);
+      simpan(aset,"MESIN PERALATAN KHUSUS TIK","PEMELIHARAAN TIK","","","",ket);
     });
     return {berhasil:true,pesan:"Data pemeliharaan TIK berhasil dikirim.",jumlah:items.length};
   }
@@ -1883,11 +1879,12 @@ function kirimPemeliharaanTerpadu(data) {
     const kategori=String(data.kategori||"").trim().toUpperCase();
     const aset=(kategori==="APAR"?refs.daftarAPAR:kategori==="P3K"?refs.daftarP3K:[]).find(a=>a.id===String(data.idAset||""));
     const checks=Array.isArray(data.checklist)?data.checklist:[];
-    const wajib=kategori==="APAR"?10:kategori==="P3K"?7:0;
-    if(!aset||checks.length!==wajib||checks.some(x=>!["SUDAH","BELUM"].includes(String(x.status||"").toUpperCase()))) throw new Error("Pilih aset dan lengkapi seluruh checklist "+kategori+".");
-    if(checks.some(x=>String(x.status||"").toUpperCase()==="BELUM"&&!String(x.keterangan||"").trim())) throw new Error("Setiap checklist yang dijawab Belum wajib disertai alasan pada kolom keterangan.");
+    const wajib=kategori==="APAR"?9:kategori==="P3K"?7:0;
+    const statusValid=["SESUAI","TIDAK_SESUAI","SUDAH","BELUM"];
+    if(!aset||checks.length!==wajib||checks.some(x=>!statusValid.includes(String(x.status||"").toUpperCase()))) throw new Error("Pilih aset dan lengkapi seluruh checklist "+kategori+".");
+    if(checks.some(x=>["TIDAK_SESUAI","BELUM"].includes(String(x.status||"").toUpperCase())&&!String(x.keterangan||"").trim())) throw new Error("Setiap checklist yang dijawab Tidak Sesuai wajib disertai keterangan.");
     const catatan=String(data.keterangan||"").trim();
-    const ringkasan=checks.map(x=>x.kegiatan+": "+String(x.status).toUpperCase()+(String(x.keterangan||"").trim()?" ("+String(x.keterangan).trim()+")":"")).join("; ");
+    const ringkasan=checks.map(x=>x.kegiatan+": "+({"SUDAH":"SESUAI","BELUM":"TIDAK_SESUAI"}[String(x.status||"").toUpperCase()]||String(x.status||"").toUpperCase())+(String(x.keterangan||"").trim()?" ("+String(x.keterangan).trim()+")":"")).join("; ");
     simpan(aset,kategori,"MONITORING "+kategori,ringkasan||"Seluruh checklist sudah dilakukan", "Pemeriksaan "+kategori+" selesai",JSON.stringify(checks),catatan);
     return {berhasil:true,pesan:"Monitoring "+kategori+" berhasil disimpan.",jumlahChecklist:checks.length};
   }
