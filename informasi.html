@@ -139,7 +139,7 @@ function formatJam(v){
  if(v==null||v==="")return "-";
  if(v instanceof Date&&!isNaN(v.getTime()))return String(v.getHours()).padStart(2,"0")+":"+String(v.getMinutes()).padStart(2,"0");
  const s=String(v).trim();
- const m=s.match(/(?:T|\\s)(\\d{1,2}):(\\d{2})(?::\\d{2})?/);
+ const m=s.match(/(?:T|\s)(\d{1,2}):(\d{2})(?::\d{2})?/);
  return m?m[1].padStart(2,"0")+":"+m[2]:s;
 }
 function badge(v){const s=String(v||"").toUpperCase();const cls=s==="PROSES TELAAH"||s==="MENUNGGU PERSETUJUAN"?"yellow":s==="DISETUJUI"||s==="SEDANG DIPERBAIKI"?"green":s==="DITOLAK"||s==="USUL PENGHAPUSAN"?"red":s==="SELESAI DIPERBAIKI"?"blue":"gray";return '<span class="status '+cls+'">'+esc(v)+'</span>';}
