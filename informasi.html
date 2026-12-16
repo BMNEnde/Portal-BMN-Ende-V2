@@ -135,12 +135,19 @@ const views={
  ruangrapat:{title:"Informasi Pemakaian Ruang Rapat",method:"getProgresPemakaianRuangRapatPublik",cols:[["nama","Nama"],["alasan","Alasan Pemakaian"],["tanggalPakai","Tanggal Pakai"],["jamPakai","Jam Pakai"],["tanggalSelesai","Tanggal Selesai"],["jamSelesai","Jam Selesai"],["status","Status Persetujuan"],["keterangan","Keterangan Admin"]]}
 };
 function esc(v){return String(v==null||v===""?"-":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
+function formatJam(v){
+ if(v==null||v==="")return "-";
+ if(v instanceof Date&&!isNaN(v.getTime()))return String(v.getHours()).padStart(2,"0")+":"+String(v.getMinutes()).padStart(2,"0");
+ const s=String(v).trim();
+ const m=s.match(/(?:T|\\s)(\\d{1,2}):(\\d{2})(?::\\d{2})?/);
+ return m?m[1].padStart(2,"0")+":"+m[2]:s;
+}
 function badge(v){const s=String(v||"").toUpperCase();const cls=s==="PROSES TELAAH"||s==="MENUNGGU PERSETUJUAN"?"yellow":s==="DISETUJUI"||s==="SEDANG DIPERBAIKI"?"green":s==="DITOLAK"||s==="USUL PENGHAPUSAN"?"red":s==="SELESAI DIPERBAIKI"?"blue":"gray";return '<span class="status '+cls+'">'+esc(v)+'</span>';}
 function render(rows){
  const d=views[active];$("panelTitle").textContent=d.title;
  $("head").innerHTML="<tr>"+d.cols.map(c=>"<th>"+esc(c[1])+"</th>").join("")+"</tr>";
  if(!rows||!rows.length){$("body").innerHTML='<tr><td class="empty" colspan="'+d.cols.length+'">Belum ada data untuk ditampilkan.</td></tr>';return;}
- $("body").innerHTML=rows.map(r=>"<tr>"+d.cols.map(c=>"<td>"+(c[0]==="status"?badge(r[c[0]]):esc(r[c[0]]))+"</td>").join("")+"</tr>").join("");
+ $("body").innerHTML=rows.map(r=>"<tr>"+d.cols.map(c=>{const v=active==="ruangrapat"&&(c[0]==="jamPakai"||c[0]==="jamSelesai")?formatJam(r[c[0]]):r[c[0]];return "<td>"+(c[0]==="status"?badge(v):esc(v))+"</td>";}).join("")+"</tr>").join("");
 }
 function load(){
  const d=views[active];$("body").innerHTML='<tr><td class="empty" colspan="'+d.cols.length+'">Memuat data...</td></tr>';
