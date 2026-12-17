@@ -614,6 +614,7 @@ function doPost(e) {
       ambilAsetTersediaPublik: ambilAsetTersediaPublik,
       ajukanPeminjamanPublik: ajukanPeminjamanPublik,
       getReferensiFormPublik: getReferensiFormPublik,
+      getDaftarNamaPegawaiPublik: getDaftarNamaPegawaiPublik,
       kirimPenggunaanBarang: kirimPenggunaanBarang,
       kirimPengajuanRuangRapat: kirimPengajuanRuangRapat,
       prosesPengajuanRuangRapatAdmin: prosesPengajuanRuangRapatAdmin,
@@ -1553,6 +1554,35 @@ function tanggalISOValidBMN_(v) {
   const d = new Date(s + "T12:00:00");
   return !isNaN(d.getTime()) &&
     Utilities.formatDate(d, Session.getScriptTimeZone(), "yyyy-MM-dd") === s;
+}
+
+
+/**
+ * Mengambil daftar nama pegawai untuk dropdown formulir publik.
+ * Sheet Daftar_Nama dibuat otomatis jika belum tersedia.
+ * Kolom A: Nama (wajib); Kolom B: Status (opsional, kosong dianggap AKTIF).
+ */
+function getDaftarNamaPegawaiPublik() {
+  const ss = getDatabase();
+  let sh = ss.getSheetByName("Daftar_Nama");
+  if (!sh) {
+    sh = ss.insertSheet("Daftar_Nama");
+    sh.getRange(1, 1, 1, 2).setValues([["Nama", "Status"]])
+      .setBackground("#173B5E").setFontColor("#FFFFFF").setFontWeight("bold");
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(1, 280);
+    sh.setColumnWidth(2, 120);
+  } else if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, 2).setValues([["Nama", "Status"]])
+      .setBackground("#173B5E").setFontColor("#FFFFFF").setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 2).getDisplayValues()
+    .map(r => ({ nama: String(r[0] || "").trim(), status: String(r[1] || "").trim().toUpperCase() }))
+    .filter(r => r.nama && (!r.status || ["AKTIF", "YA", "TRUE", "1"].includes(r.status)))
+    .map(r => r.nama)
+    .filter((nama, i, arr) => arr.indexOf(nama) === i);
 }
 
 function getReferensiFormPublik() {
