@@ -1829,7 +1829,7 @@ function kirimUsulanATKOperasional(data) {
     "ID_Usulan","Waktu_Input","Nama_Pengusul","Jenis_Usulan_Pengadaan","Nama_Barang","Jumlah",
     "Spesifikasi","Perkiraan_Harga_Satuan","Alasan_Kebutuhan","Foto_Produk_URL","Link_Pengadaan","Pernyataan","Status"
   ]);
-  const headers=pastikanKolomWorkflowBMN_(sh,["Foto_Produk_URL","Link_Pengadaan","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"]);
+  const headers=pastikanKolomWorkflowBMN_(sh,["Jenis_Usulan_Pengadaan","Foto_Produk_URL","Link_Pengadaan","Keterangan_Admin","Admin_Pemeriksa","Waktu_Pemeriksaan"]);
   const prefix="USL"+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"yyyyMMddHHmmss")+Math.floor(100+Math.random()*900);
   const waktu=new Date();
   const records=parsed.map((item,index)=>{
