@@ -1790,10 +1790,23 @@ function prosesPengajuanRuangRapatAdmin(token,idPengajuan,keputusan,keterangan) 
 function getProgresPemakaianRuangRapatPublik() {
   const sh=getDatabase().getSheetByName("Data_Penggunaan_Barang");if(!sh||sh.getLastRow()<2)return [];
   const d=pastikanKolomPenggunaanRuangRapat_(),ix={};d.header.forEach((h,i)=>ix[h]=i);
-  return sh.getDataRange().getValues().slice(1).filter(r=>String(r[ix.Jenis_Form]||"").toUpperCase()==="RUANG RAPAT").map(r=>({
+  const sekarang=new Date();
+  const formatJamRuangRapat=nilai=>{
+    if(nilai instanceof Date&&!isNaN(nilai.getTime()))return Utilities.formatDate(nilai,Session.getScriptTimeZone(),"HH:mm");
+    const s=String(nilai||"").trim(),m=s.match(/(\\d{1,2}):(\\d{2})/);
+    return m?String(m[1]).padStart(2,"0")+":"+m[2]:"";
+  };
+  return sh.getDataRange().getValues().slice(1).filter(r=>{
+    if(String(r[ix.Jenis_Form]||"").toUpperCase()!=="RUANG RAPAT")return false;
+    const tanggal=nilaiTanggalBMN_(r[ix.Tanggal_Selesai]);
+    const jam=formatJamRuangRapat(r[ix.Jam_Selesai]);
+    if(!tanggal||!jam)return true;
+    const selesai=new Date(tanggal+"T"+jam+":00");
+    return isNaN(selesai.getTime())||selesai.getTime()>sekarang.getTime();
+  }).map(r=>({
     id:String(r[ix.ID_Penggunaan]||""),nama:String(r[ix.Nama_Pemakai]||""),alasan:String(r[ix.Alasan_Pemakaian]||""),
-    tanggalPakai:nilaiTanggalBMN_(r[ix.Tanggal_Pakai]),jamPakai:String(r[ix.Jam_Pakai]||""),
-    tanggalSelesai:nilaiTanggalBMN_(r[ix.Tanggal_Selesai]),jamSelesai:String(r[ix.Jam_Selesai]||""),
+    tanggalPakai:nilaiTanggalBMN_(r[ix.Tanggal_Pakai]),jamPakai:formatJamRuangRapat(r[ix.Jam_Pakai]),
+    tanggalSelesai:nilaiTanggalBMN_(r[ix.Tanggal_Selesai]),jamSelesai:formatJamRuangRapat(r[ix.Jam_Selesai]),
     status:String(r[ix.Status]||""),keterangan:String(r[ix.Keterangan_Admin]||"")
   })).reverse();
 }
