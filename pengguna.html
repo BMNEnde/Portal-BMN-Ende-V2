@@ -186,7 +186,7 @@
         <div class="section-title">A. Identitas Peminjam</div>
         <div class="grid">
           <div class="field"><label for="kategori">Kategori Peminjam *</label><select id="kategori" required><option value="">Pilih kategori</option><option value="Pegawai Internal">Pegawai Internal</option><option value="Pegawai Eksternal">Pegawai Eksternal</option></select></div>
-          <div class="field"><label for="nama">Nama Lengkap *</label><input id="nama" required maxlength="150" placeholder="Nama sesuai identitas"></div>
+          <div class="field" id="namaInternalField"><label for="namaInternal">Nama Pegawai Internal *</label><select id="namaInternal" required><option value="">Memuat daftar nama...</option></select></div><div class="field" id="namaEksternalField" style="display:none"><label for="nama">Nama Lengkap *</label><input id="nama" maxlength="150" placeholder="Nama sesuai identitas"></div>
                     <div class="field" id="instansiField" style="display:none"><label for="instansi">Instansi *</label><input id="instansi" maxlength="150" placeholder="Nama instansi"></div>
           <div class="field"><label for="noHp">Nomor HP/WhatsApp *</label><input id="noHp" required inputmode="tel" maxlength="25" placeholder="Contoh: 08xxxxxxxxxx"></div>
         </div>
@@ -301,7 +301,23 @@
     $('instansiField').style.display=eksternal?'block':'none';
     $('instansi').required=eksternal;
     $('instansi').value='';
+    $('namaInternalField').style.display=eksternal?'none':'block';
+    $('namaEksternalField').style.display=eksternal?'block':'none';
+    $('namaInternal').required=!eksternal;
+    $('nama').required=eksternal;
+    $('namaInternal').value='';
+    $('nama').value='';
   });
+  google.script.run.withSuccessHandler(function(daftar){
+    const select=$('namaInternal');select.innerHTML='';
+    const first=document.createElement('option');first.value='';
+    first.textContent=daftar&&daftar.length?'Pilih nama pegawai':'Daftar nama pegawai belum diisi';
+    select.appendChild(first);
+    (daftar||[]).forEach(function(nama){const o=document.createElement('option');o.value=nama;o.textContent=nama;select.appendChild(o);});
+  }).withFailureHandler(function(err){
+    $('namaInternal').innerHTML='<option value="">Gagal memuat daftar nama</option>';
+    showMessage('Daftar nama pegawai gagal dimuat: '+(err.message||err),'error');
+  }).getDaftarNamaPegawaiPublik();
   function setupAssetSearch(select){
    if(!select)return;
    let wrap=select._assetComboWrap;
@@ -338,7 +354,7 @@
     }).withFailureHandler(function(err){$('aset').innerHTML='<option value="">Gagal memuat aset</option>';showMessage(err.message||String(err),'error');}).ambilAsetTersediaPublik();
   }
   $('tanggalPinjam').addEventListener('change',function(){$('rencanaKembali').min=this.value;if($('rencanaKembali').value&&$('rencanaKembali').value<this.value)$('rencanaKembali').value=this.value;});
-  $('loanForm').addEventListener('submit',async function(e){e.preventDefault();const fotoFile=$('fotoPeminjaman').files[0];if(!fotoFile){showMessage('Foto barang wajib diunggah.','error');return;}if(fotoFile.size>5*1024*1024){showMessage('Ukuran foto maksimal 5 MB.','error');return;}const fotoBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(fotoFile);});const data={kategori:$('kategori').value,nama:$('nama').value.trim(),nip:'',nik:'',jabatan:'',instansi:$('kategori').value==='Pegawai Eksternal'?$('instansi').value.trim():'',noHp:$('noHp').value.trim(),idAset:$('aset').value,keperluan:$('keperluan').value.trim(),tanggalPinjam:$('tanggalPinjam').value,rencanaKembali:$('rencanaKembali').value,foto:{mimeType:fotoFile.type,base64:fotoBase64}};
+  $('loanForm').addEventListener('submit',async function(e){e.preventDefault();const fotoFile=$('fotoPeminjaman').files[0];if(!fotoFile){showMessage('Foto barang wajib diunggah.','error');return;}if(fotoFile.size>5*1024*1024){showMessage('Ukuran foto maksimal 5 MB.','error');return;}const fotoBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(fotoFile);});const data={kategori:$('kategori').value,nama:($('kategori').value==='Pegawai Eksternal'?$('nama').value.trim():$('namaInternal').value.trim()),nip:'',nik:'',jabatan:'',instansi:$('kategori').value==='Pegawai Eksternal'?$('instansi').value.trim():'',noHp:$('noHp').value.trim(),idAset:$('aset').value,keperluan:$('keperluan').value.trim(),tanggalPinjam:$('tanggalPinjam').value,rencanaKembali:$('rencanaKembali').value,foto:{mimeType:fotoFile.type,base64:fotoBase64}};
     if(data.tanggalPinjam<tanggalLokal()){showMessage('Tanggal peminjaman tidak boleh sebelum tanggal pada perangkat saat ini.','error');return;}
     if(data.rencanaKembali<data.tanggalPinjam){showMessage('Rencana pengembalian tidak boleh sebelum tanggal peminjaman.','error');return;}
     popup('Kirim pengajuan peminjaman','Pastikan data peminjam dan barang sudah benar. Pengajuan akan dikirim kepada admin untuk diperiksa.','Kirim pengajuan',true,'?').then(function(ok){if(!ok)return;
