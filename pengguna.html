@@ -314,10 +314,46 @@
     first.textContent=daftar&&daftar.length?'Pilih nama pegawai':'Daftar nama pegawai belum diisi';
     select.appendChild(first);
     (daftar||[]).forEach(function(nama){const o=document.createElement('option');o.value=nama;o.textContent=nama;select.appendChild(o);});
+    setupNameSearch(select);
   }).withFailureHandler(function(err){
     $('namaInternal').innerHTML='<option value="">Gagal memuat daftar nama</option>';
     showMessage('Daftar nama pegawai gagal dimuat: '+(err.message||err),'error');
   }).getDaftarNamaPegawaiPublik();
+  
+  function setupNameSearch(select){
+   if(!select)return;
+   let wrap=select._nameComboWrap;
+   if(!wrap){
+    wrap=document.createElement("div");wrap.className="asset-combobox name-combobox";
+    const input=document.createElement("input");input.type="text";input.className="asset-combobox-input";input.placeholder="Cari atau pilih nama pegawai";input.autocomplete="off";input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-expanded","false");input.required=select.required;input.setCustomValidity(select.value?"":"Pilih nama pegawai dari daftar.");
+    const menu=document.createElement("div");menu.className="asset-combobox-menu";menu.setAttribute("role","listbox");
+    select.parentNode.insertBefore(wrap,select);wrap.append(input,menu,select);select.style.display="none";select.required=false;select._nameComboWrap=wrap;
+    const close=()=>{menu.style.display="none";input.setAttribute("aria-expanded","false");};
+    const render=(query="")=>{
+     menu.innerHTML="";const q=query.trim().toLocaleLowerCase("id");let count=0;
+     [...select.options].forEach((option,index)=>{
+      if(index===0||!option.value)return;
+      if(q&&!option.textContent.toLocaleLowerCase("id").includes(q))return;
+      const item=document.createElement("button");item.type="button";item.className="asset-combobox-option";item.textContent=option.textContent;item.setAttribute("role","option");
+      item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));input.value=option.textContent;input.setCustomValidity("");close();});
+      menu.appendChild(item);count++;
+     });
+     if(!count){const empty=document.createElement("div");empty.className="asset-combobox-empty";empty.textContent="Nama tidak ditemukan";menu.appendChild(empty);}
+    };
+    const open=()=>{render(input.value);menu.style.display="block";input.setAttribute("aria-expanded","true");};
+    input.addEventListener("focus",()=>{input.value="";open();});
+    input.addEventListener("click",open);
+    input.addEventListener("input",()=>{if(select.value){select.value="";select.dispatchEvent(new Event("change",{bubbles:true}));}input.setCustomValidity(input.required?"Pilih nama pegawai dari daftar.":"");open();});
+    input.addEventListener("keydown",e=>{if(e.key==="Escape"){close();input.blur();}else if(e.key==="ArrowDown"){open();menu.querySelector("button")?.focus();}});
+    wrap.addEventListener("focusout",()=>setTimeout(()=>{if(!wrap.contains(document.activeElement)){close();const chosen=select.options[select.selectedIndex];input.value=chosen&&chosen.value?chosen.textContent:"";input.setCustomValidity(input.required&&!select.value?"Pilih nama pegawai dari daftar.":"");}},120));
+    select.form?.addEventListener("reset",()=>setTimeout(()=>{input.value="";input.setCustomValidity(input.required&&!select.value?"Pilih nama pegawai dari daftar.":"");close();},0));
+    select.addEventListener("change",()=>{const chosen=select.options[select.selectedIndex];if(chosen&&chosen.value)input.value=chosen.textContent;});
+   }
+   const input=wrap.querySelector("input");input.required=select.required;
+   const chosen=select.options[select.selectedIndex];if(chosen&&chosen.value)input.value=chosen.textContent;
+   input.setCustomValidity(input.required&&!select.value?"Pilih nama pegawai dari daftar.":"");
+  }
+  
   function setupAssetSearch(select){
    if(!select)return;
    let wrap=select._assetComboWrap;
