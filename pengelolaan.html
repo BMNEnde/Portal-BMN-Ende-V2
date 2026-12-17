@@ -210,10 +210,10 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
         <div class="field full"><label for="jenisForm">Jenis Formulir *</label><select id="jenisForm" required><option value="">Memuat jenis formulir...</option></select></div>
         <div class="field hidden" id="atkWrap"><label for="jenisATK">Jenis ATK *</label><select id="jenisATK"><option value="">Pilih jenis ATK</option></select></div>
         <div class="field full" id="usageItemsWrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><label style="margin:0">Daftar Barang yang Digunakan *</label><button type="button" class="btn-tambah-barang" id="tambahItemPenggunaan">+ Tambah Barang</button></div><div id="daftarItemPenggunaan" style="display:grid;gap:12px;margin-top:12px"></div><small style="color:var(--muted)">Pilih satu atau beberapa barang dari jenis formulir yang sama. Jumlah dan satuan diisi untuk setiap barang.</small></div>
-        <div class="field" id="usageNameWrap"><label for="namaPemakai">Nama Pemakai *</label><input id="namaPemakai" required maxlength="150" placeholder="Masukkan nama lengkap"></div>
+        <div class="field" id="usageNameWrap"><label for="namaPemakai">Nama Pemakai *</label><select id="namaPemakai" required><option value="">Memuat daftar nama...</option></select></div>
         <div class="field" id="usageDateWrap"><label for="tanggal">Tanggal *</label><input id="tanggal" type="date" required></div>
         <div class="field full hidden" id="roomBookingWrap"><div class="grid">
-          <div class="field"><label for="namaPemakaiRuang">Nama *</label><input id="namaPemakaiRuang" maxlength="150" placeholder="Nama pemohon"></div>
+          <div class="field"><label for="namaPemakaiRuang">Nama *</label><select id="namaPemakaiRuang"><option value="">Memuat daftar nama...</option></select></div>
           <div class="field full"><label for="alasanRuang">Alasan Pemakaian *</label><textarea id="alasanRuang" rows="3" placeholder="Jelaskan keperluan penggunaan ruang rapat"></textarea></div>
           <div class="field"><label for="tanggalPakaiRuang">Tanggal Pakai *</label><input id="tanggalPakaiRuang" type="date"></div>
           <div class="field"><label for="jamPakaiRuang">Jam Pakai *</label><input id="jamPakaiRuang" type="time"></div>
@@ -226,7 +226,7 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
     <section id="proposal" class="hidden">
       <h2>Usulan Pengadaan BMN dan Operasional</h2><p class="desc">Pilih jenis usulan, kemudian masukkan satu atau beberapa barang yang dibutuhkan.</p>
       <form id="proposalForm">
-        <div class="grid"><div class="field"><label for="namaPengusul">Nama Pengusul *</label><input id="namaPengusul" required maxlength="150"></div><div class="field"><label for="jenisUsulanPengadaan">Jenis Usulan Pengadaan *</label><select id="jenisUsulanPengadaan" required><option value="">Pilih jenis usulan</option><option>Operasional</option><option>ATK Komputer</option><option>ATK</option><option>Reagen Media dan Test Kit</option><option>Suku Cadang</option><option>Alat Gelas</option><option value="Lainnya">Lainnya</option></select><input id="jenisUsulanLainnya" class="hidden" type="text" maxlength="100" placeholder="Tuliskan jenis usulan lainnya" style="margin-top:8px"><div class="hint">Pilih kategori pengadaan. Jika memilih Lainnya, tuliskan jenis usulan.</div></div></div>
+        <div class="grid"><div class="field"><label for="namaPengusul">Nama Pengusul *</label><select id="namaPengusul" required><option value="">Memuat daftar nama...</option></select></div><div class="field"><label for="jenisUsulanPengadaan">Jenis Usulan Pengadaan *</label><select id="jenisUsulanPengadaan" required><option value="">Pilih jenis usulan</option><option>Operasional</option><option>ATK Komputer</option><option>ATK</option><option>Reagen Media dan Test Kit</option><option>Suku Cadang</option><option>Alat Gelas</option><option value="Lainnya">Lainnya</option></select><input id="jenisUsulanLainnya" class="hidden" type="text" maxlength="100" placeholder="Tuliskan jenis usulan lainnya" style="margin-top:8px"><div class="hint">Pilih kategori pengadaan. Jika memilih Lainnya, tuliskan jenis usulan.</div></div></div>
         <div id="usulanItems" class="usulan-items"></div>
         <button type="button" class="submit usulan-add" id="tambahItemUsulan" style="margin:8px 0 18px;background:#eaf3f8;color:#17496d;box-shadow:none">＋ Tambahkan Item</button>
         <label class="statement"><input id="pernyataanUsulan" type="checkbox" required><span>Saya menyatakan bahwa seluruh usulan pengadaan ini disampaikan dengan sebenar-benarnya dan dapat dipertanggungjawabkan.</span></label>
@@ -266,7 +266,7 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
     <section id="transfer" class="hidden">
       <h2>Form Pemindahan BMN</h2><p class="desc">Ajukan Pemindahan BMN antar ruang. Data barang dan ruang mengikuti Master BMN.</p>
       <form id="transferForm"><div class="grid">
-        <div class="field"><label>Nama Penanggung Jawab Ruang *</label><input id="namaPJ" required maxlength="150"></div>
+        <div class="field"><label>Nama Penanggung Jawab Ruang *</label><select id="namaPJ" required><option value="">Memuat daftar nama...</option></select></div>
         <div class="field full"><label>Nama Barang / Merk *</label><select id="asetPindah" required><option value="">Memuat barang...</option></select></div>
         <div class="field"><label>Jumlah *</label><input id="jumlahPindah" type="number" min="1" step="1" required></div>
         <div class="field"><label>Kondisi *</label><select id="kondisiPindah" required><option value="">Pilih kondisi</option><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
@@ -281,7 +281,7 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
       <h2>Form Pengaduan BMN Rusak</h2><p class="desc">Laporkan kerusakan barang BMN dan sertakan foto kondisi barang.</p>
       <form id="damageForm"><div class="grid">
         <div class="field"><label>Tanggal *</label><input id="tanggalRusak" type="date" required></div>
-        <div class="field"><label>Nama Pelapor *</label><input id="pelaporRusak" required maxlength="150"></div>
+        <div class="field"><label>Nama Pelapor *</label><select id="pelaporRusak" required><option value="">Memuat daftar nama...</option></select></div>
         <div class="field full"><label>Nama Barang / Merk *</label><select id="asetRusak" required><option value="">Memuat barang...</option></select></div>
         <div class="field"><label>Tingkat Kerusakan *</label><select id="tingkatRusak" required><option value="">Pilih tingkat</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
         <div class="field"><label>Lokasi Barang *</label><select id="lokasiRusak" required><option value="">Pilih barang terlebih dahulu</option></select></div>
@@ -293,7 +293,7 @@ h2{font-size:18px;color:var(--navy);margin:0 0 6px}.desc{font-size:13px;color:va
     <section id="glass" class="hidden">
       <h2>Form Pelaporan Alat Gelas Pecah</h2><p class="desc">Catat kejadian alat gelas yang pecah selama penggunaan.</p>
       <form id="glassForm"><div class="grid">
-        <div class="field"><label>Nama Pelapor *</label><input id="pelaporGelas" required maxlength="150"></div>
+        <div class="field"><label>Nama Pelapor *</label><select id="pelaporGelas" required><option value="">Memuat daftar nama...</option></select></div>
         <div class="field"><label>Tanggal *</label><input id="tanggalGelas" type="date" required></div>
         <div class="field full"><label>Nama Barang *</label><select id="namaAlatGelas" required><option value="">Memuat daftar alat gelas...</option></select></div>
         <div class="field"><label>Jumlah Pecah *</label><input id="jumlahPecah" type="number" min="1" step="1" required></div>
@@ -403,7 +403,23 @@ function loadReferences(){google.script.run.withSuccessHandler(function(data){re
 try{fill($("jenisForm"),refs.jenisForm||[],"Pilih jenis formulir");fill($("jenisATK"),refs.jenisATK||[],"Pilih jenis ATK");fill($("asetPindah"),refs.daftarAset||[],"Pilih barang",x=>({value:x.id,label:[x.nup,x.nama,x.merk,x.tipeModel].filter(Boolean).join(" / ")||x.label||x.nama||"Aset tanpa nama"}));fill($("asetRusak"),refs.daftarAset||[],"Pilih barang",x=>({value:x.id,label:[x.nup,x.nama,x.merk,x.tipeModel].filter(Boolean).join(" / ")||x.label||x.nama||"Aset tanpa nama"}));fill($("namaAlatGelas"),refs.daftarAlatGelas||[],"Pilih alat gelas");fill($("ruangTujuan"),refs.daftarLokasi||[],"Pilih ruang tujuan");updateBarang();}catch(err){console.error("Gagal memuat referensi formulir umum",err);message("Sebagian referensi formulir umum gagal dimuat: "+(err.message||err),"err");}
 /* Modul pemeliharaan terisolasi dari formulir lainnya. */
 try{if($("tanggalTIK")&&!$("tanggalTIK").value)$("tanggalTIK").value=today();if($("tanggalMonitoring")&&!$("tanggalMonitoring").value)$("tanggalMonitoring").value=today();if($("asetPemeliharaan")){fill($("asetPemeliharaan"),refs.daftarPemeliharaanNonTIK||[],"Pilih aset Non-TIK",x=>({value:x.id,label:[x.nup,x.nama,x.merk,x.tipeModel,x.lokasi].filter(Boolean).join(" / ")}));if(!(refs.daftarPemeliharaanNonTIK||[]).length)$("asetPemeliharaan").innerHTML='<option value="">Daftar aset Non-TIK belum tersedia pada Master BMN</option>';}if($("asetMonitoring"))fill($("asetMonitoring"),refs.daftarAPAR||[],"Pilih APAR",x=>({value:x.id,label:[x.nup,x.nama,x.merk,x.lokasi].filter(Boolean).join(" / ")}));renderAsetTIK();renderChecklistMonitoring();}catch(err){console.error("Gagal memuat modul pemeliharaan",err);message("Modul pemeliharaan belum dapat dimuat: "+(err.message||err)+". Formulir lainnya tetap dapat digunakan.","err");}
-if(!(refs.daftarBarang||[]).length)message("Daftar referensi barang masih kosong. Admin perlu mengisi sheet Referensi_Barang sebelum formulir penggunaan dapat dikirim.","err");}).withFailureHandler(e=>message("Gagal memuat referensi server: "+(e.message||e),"err")).getReferensiFormPublik();}
+if(!(refs.daftarBarang||[]).length)message("Daftar referensi barang masih kosong. Admin perlu mengisi sheet Referensi_Barang sebelum formulir penggunaan dapat dikirim.","err");}).withFailureHandler(e=>message("Gagal memuat referensi server: "+(e.message||e),"err")).getReferensiFormPublik();
+google.script.run.withSuccessHandler(function(daftar){
+ const ids=["namaPemakai","namaPemakaiRuang","namaPengusul","namaPJ","pelaporRusak","pelaporGelas"];
+ ids.forEach(function(id){
+  const el=$(id); if(!el)return;
+  const required=el.required; el.innerHTML="";
+  const first=document.createElement("option"); first.value="";
+  first.textContent=daftar&&daftar.length?"Pilih nama pegawai":"Daftar nama belum diisi admin";
+  el.appendChild(first);
+  (daftar||[]).forEach(function(nama){const o=document.createElement("option");o.value=nama;o.textContent=nama;el.appendChild(o);});
+  el.required=required;
+ });
+}).withFailureHandler(function(err){
+ ["namaPemakai","namaPemakaiRuang","namaPengusul","namaPJ","pelaporRusak","pelaporGelas"].forEach(function(id){const el=$(id);if(el)el.innerHTML='<option value="">Gagal memuat daftar nama</option>';});
+ console.error("Gagal memuat daftar nama pegawai",err);
+}).getDaftarNamaPegawaiPublik();
+}
 
 const checklistAPAR=["Cek kondisi fisik APAR","Cek posisi dan aksesibilitas APAR","Cek tekanan APAR (indikator zona hijau)","Cek segel dan pin pengaman APAR","Cek selang dan nozzle APAR","Cek label dan petunjuk penggunaan APAR","Cek masa berlaku APAR","Bersihkan tabung APAR dari debu dan kotoran","Cek kondisi bracket/dudukan APAR"];
 const checklistP3K=["Cek kondisi fisik kotak P3K","Cek ketersediaan perlengkapan P3K","Cek masa kedaluwarsa obat dan perlengkapan P3K","Cek kebersihan kotak P3K","Lengkapi perlengkapan P3K yang berkurang","Ganti perlengkapan P3K yang rusak/kedaluwarsa","Laporkan kekurangan atau kerusakan APAR dan P3K"];
