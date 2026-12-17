@@ -304,6 +304,8 @@
     $('namaInternalField').style.display=eksternal?'none':'block';
     $('namaEksternalField').style.display=eksternal?'block':'none';
     $('namaInternal').required=!eksternal;
+    const namaInternalSearch=$('namaInternal')._nameComboWrap?.querySelector('input');
+    if(namaInternalSearch){namaInternalSearch.required=!eksternal;namaInternalSearch.setCustomValidity(!eksternal&&!$('namaInternal').value?'Pilih nama pegawai dari daftar.':'');}
     $('nama').required=eksternal;
     $('namaInternal').value='';
     $('nama').value='';
