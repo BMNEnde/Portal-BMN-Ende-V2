@@ -1793,7 +1793,7 @@ function getProgresPemakaianRuangRapatPublik() {
   const sekarang=new Date();
   const formatJamRuangRapat=nilai=>{
     if(nilai instanceof Date&&!isNaN(nilai.getTime()))return Utilities.formatDate(nilai,Session.getScriptTimeZone(),"HH:mm");
-    const s=String(nilai||"").trim(),m=s.match(/(\\d{1,2}):(\\d{2})/);
+    const s=String(nilai||"").trim(),m=s.match(/(\d{1,2}):(\d{2})/);
     return m?String(m[1]).padStart(2,"0")+":"+m[2]:"";
   };
   return sh.getDataRange().getValues().slice(1).filter(r=>{
