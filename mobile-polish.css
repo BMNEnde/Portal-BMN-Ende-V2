@@ -149,3 +149,220 @@ body:has(.doc) { background: radial-gradient(ellipse at 8% 4%, rgba(28,105,151,.
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* =========================================================
+   BMN UI POLISH — penyegaran visual lintas halaman
+   CSS-only: tidak mengubah HTML, JavaScript, API, atau alur data.
+   ========================================================= */
+:root {
+  --bmn-primary: #145b91;
+  --bmn-primary-strong: #0c4778;
+  --bmn-accent: #159568;
+  --bmn-soft-blue: #edf6fc;
+  --bmn-soft-green: #edf8f3;
+  --bmn-shadow-soft: 0 10px 28px rgba(18, 54, 82, .07);
+  --bmn-shadow-hover: 0 16px 34px rgba(18, 54, 82, .12);
+}
+
+/* Fokus, transisi, dan konsistensi kontrol */
+button, a, input, select, textarea {
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease,
+              color .18s ease, transform .18s ease;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(34, 129, 190, .22);
+  outline-offset: 2px;
+}
+::selection { background: #cce7fa; color: #123d61; }
+
+/* BERANDA PORTAL */
+body:has(.site-header) .site-header {
+  background: rgba(248, 252, 255, .94);
+  border-bottom-color: #d8e8f5;
+  box-shadow: 0 8px 28px rgba(21, 73, 112, .07);
+  backdrop-filter: blur(14px);
+}
+body:has(.site-header) .nav-link { border-radius: 14px; }
+body:has(.site-header) .nav-link.active {
+  background: linear-gradient(135deg, #126dc0, #155493);
+  box-shadow: 0 7px 18px rgba(8, 103, 202, .22);
+}
+body:has(.site-header) .admin-login {
+  background: linear-gradient(135deg, #176fc0, #124f8c);
+  box-shadow: 0 8px 18px rgba(8, 103, 202, .20);
+}
+body:has(.site-header) .hero {
+  border-radius: 0 0 30px 30px;
+  overflow: hidden;
+}
+body:has(.site-header) .hero-content { animation: bmnRiseIn .55s ease both; }
+body:has(.site-header) .primary { border-radius: 14px; }
+body:has(.site-header) .card {
+  border-radius: 20px;
+  border-color: #dceaf5;
+  box-shadow: var(--bmn-shadow-soft);
+}
+body:has(.site-header) .card:hover {
+  box-shadow: var(--bmn-shadow-hover);
+  border-color: #b9d8ed;
+}
+body:has(.site-header) .icon { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+body:has(.site-header) footer { background: #eaf4fc; }
+
+/* DASHBOARD ADMIN */
+#appPage .sidebar {
+  background: linear-gradient(165deg, #123f60 0%, #0d2e49 58%, #09263d 100%);
+}
+#appPage .brand { border-bottom-color: rgba(255,255,255,.10); }
+#appPage .menu-item { margin: 3px 10px; padding-left: 13px; padding-right: 13px; }
+#appPage .menu-item.active {
+  background: linear-gradient(100deg, rgba(49,139,190,.34), rgba(25,151,105,.22));
+  border-color: rgba(210,238,248,.18);
+  box-shadow: inset 3px 0 #5bd39b, 0 5px 16px rgba(0,0,0,.08);
+}
+#appPage .topbar {
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #e6edf3;
+  backdrop-filter: blur(12px);
+}
+#appPage .content { padding-top: 26px; }
+#appPage .page-heading { margin-bottom: 22px; }
+#appPage .page-heading h1 { color: #173d59; font-weight: 800; }
+#appPage .stat-card, #appPage .panel, #appPage .table-wrap {
+  background: #fff;
+  border: 1px solid #e3ebf1;
+  border-radius: 17px;
+  box-shadow: var(--bmn-shadow-soft);
+}
+#appPage .stat-card { padding: 19px; }
+#appPage .stat-card .stat-title { color: #718397; font-weight: 700; }
+#appPage .stat-card .stat-value { color: #163f60; font-weight: 850; }
+#appPage .panel { padding: 23px; }
+#appPage .panel h3 { color: #173d59; }
+#appPage .filter-bar input, #appPage .filter-bar select,
+#appPage .field input, #appPage .field select, #appPage .field textarea {
+  border: 1px solid #dce6ed;
+  background: #fbfdff;
+}
+#appPage .filter-bar input:focus, #appPage .filter-bar select:focus,
+#appPage .field input:focus, #appPage .field select:focus,
+#appPage .field textarea:focus {
+  border-color: #6ca8d1;
+  box-shadow: 0 0 0 4px rgba(41, 125, 180, .10);
+  background: #fff;
+}
+#appPage .btn-primary, #appPage .btn-blue {
+  background: linear-gradient(135deg, #176fb0, #14548b);
+  box-shadow: 0 5px 13px rgba(20, 84, 139, .16);
+}
+#appPage .btn-success { box-shadow: 0 5px 13px rgba(22, 132, 91, .13); }
+#appPage th { background: #f2f7fb; color: #35566e; }
+#appPage tbody tr:nth-child(even) { background: #fbfdff; }
+#appPage tbody tr:hover { background: #eef6fb; }
+
+/* FORMULIR PENGELOLAAN DAN PENGGUNA */
+body:has(.agency-brand) .wrap > .hero,
+body:has(.section-title) .header {
+  border-radius: 22px;
+  box-shadow: 0 16px 36px rgba(15, 54, 82, .13);
+}
+body:has(.agency-brand) .card,
+body:has(.section-title) .card {
+  border: 1px solid #e1eaf0;
+  border-radius: 19px;
+  background: rgba(255,255,255,.97);
+  box-shadow: var(--bmn-shadow-soft);
+}
+body:has(.agency-brand) .tabs {
+  padding: 6px;
+  gap: 7px;
+  border: 1px solid #e0eaf1;
+  border-radius: 15px;
+  background: #edf4f8;
+}
+body:has(.agency-brand) .tab {
+  border-radius: 11px;
+  font-weight: 750;
+}
+body:has(.agency-brand) .tab.active {
+  background: linear-gradient(135deg, #176da9, #145181);
+  box-shadow: 0 5px 13px rgba(20, 81, 129, .18);
+}
+body:has(.agency-brand) input,
+body:has(.agency-brand) select,
+body:has(.agency-brand) textarea,
+body:has(.section-title) input,
+body:has(.section-title) select,
+body:has(.section-title) textarea {
+  border-color: #dce6ed;
+  border-radius: 11px;
+  background: #fcfdff;
+}
+body:has(.agency-brand) input:focus,
+body:has(.agency-brand) select:focus,
+body:has(.agency-brand) textarea:focus,
+body:has(.section-title) input:focus,
+body:has(.section-title) select:focus,
+body:has(.section-title) textarea:focus {
+  border-color: #75acd0;
+  box-shadow: 0 0 0 4px rgba(41, 125, 180, .10);
+  background: #fff;
+}
+body:has(.agency-brand) .submit,
+body:has(.section-title) button[type="submit"] {
+  background: linear-gradient(135deg, #176fb0, #14548b);
+  box-shadow: 0 7px 17px rgba(20, 84, 139, .17);
+}
+
+/* INFORMASI DAN PROGRES */
+body:has(.panel-head) .wrap > .hero {
+  border-radius: 22px;
+  box-shadow: 0 16px 36px rgba(15, 54, 82, .13);
+}
+body:has(.panel-head) .panel {
+  border: 1px solid #e1eaf0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--bmn-shadow-soft);
+  overflow: hidden;
+}
+body:has(.panel-head) .panel-head { padding-bottom: 15px; }
+body:has(.panel-head) .refresh {
+  border-radius: 11px;
+  box-shadow: 0 5px 13px rgba(20, 84, 139, .12);
+}
+body:has(.panel-head) th { background: #f1f7fb; color: #35566e; }
+
+/* DOKUMEN BMN */
+body:has(.doc) .hero {
+  border-radius: 24px;
+  box-shadow: 0 16px 36px rgba(15, 54, 82, .13);
+}
+body:has(.doc) .doc {
+  border-radius: 18px;
+  background: linear-gradient(155deg, #fff 0%, #f8fbfe 100%);
+  box-shadow: var(--bmn-shadow-soft);
+}
+body:has(.doc) .doc:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--bmn-shadow-hover);
+  border-color: #c3dced;
+}
+body:has(.doc) .folder-icon { filter: drop-shadow(0 5px 8px rgba(26, 85, 128, .10)); }
+
+/* Animasi halus, tanpa mengubah perilaku komponen */
+@keyframes bmnRiseIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 700px) {
+  body:has(.site-header) .hero { border-radius: 0 0 22px 22px; }
+  #appPage .content { padding-top: 17px; }
+  #appPage .panel { padding: 16px 13px; }
+  body:has(.agency-brand) .tabs { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-content { animation: none !important; }
+}
