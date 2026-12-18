@@ -932,3 +932,52 @@ body:has(.agency-brand) textarea:focus-visible {
     transition:none !important; animation:none !important;
   }
 }
+
+
+/* FIX SCROLL INFORMASI: vertical page + horizontal data tables */
+body:has(.panel-head) {
+  min-height:100vh;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:has(.panel-head) .wrap {
+  min-height:100vh;
+  height:auto!important;
+  overflow:visible!important;
+}
+body:has(.panel-head) .panel {
+  overflow:visible!important;
+  min-width:0;
+}
+body:has(.panel-head) .table-wrap {
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#8ba9bd #edf3f7;
+  border-radius:12px;
+}
+body:has(.panel-head) .table-wrap table {
+  width:100%;
+  min-width:720px;
+}
+@media(max-width:760px) {
+  body:has(.panel-head) .wrap {
+    width:100%!important;
+    max-width:100%!important;
+    padding:16px 12px 36px!important;
+  }
+  body:has(.panel-head) .panel {
+    padding:13px!important;
+  }
+  body:has(.panel-head) .table-wrap {
+    max-width:calc(100vw - 50px);
+    overflow-x:auto!important;
+  }
+}
