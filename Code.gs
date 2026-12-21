@@ -632,7 +632,8 @@ function doPost(e) {
       getDataPelaporanBarangRusakAdmin: getDataPelaporanBarangRusakAdmin,
       getDataPelaporanAlatGelasAdmin: getDataPelaporanAlatGelasAdmin,
       getFotoPDFAdmin: getFotoPDFAdmin,
-      getRingkasanFormPengelolaanAdmin: getRingkasanFormPengelolaanAdmin
+      getRingkasanFormPengelolaanAdmin: getRingkasanFormPengelolaanAdmin,
+      getNotifikasiFormPengelolaanAdmin: getNotifikasiFormPengelolaanAdmin
     };
 
     const method = String(request.method || "");
