@@ -1278,7 +1278,7 @@ function ajukanPeminjamanPublik(data) {
   const wajibKosong = [];
   if (!nama) wajibKosong.push("Nama Lengkap");
   if (kategori === "Pegawai Eksternal" && !instansi) wajibKosong.push("Instansi");
-  if (!noHp) wajibKosong.push("Nomor HP/WhatsApp");
+  if (kategori === "Pegawai Eksternal" && !noHp) wajibKosong.push("Nomor HP/WhatsApp");
   if (!idAset) wajibKosong.push("Barang yang dipinjam");
   if (!keperluan) wajibKosong.push("Keperluan peminjaman");
   if (!tanggalPinjam) wajibKosong.push("Tanggal peminjaman");
