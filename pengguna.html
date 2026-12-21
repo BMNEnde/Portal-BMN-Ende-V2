@@ -300,6 +300,9 @@
     const eksternal=this.value==='Pegawai Eksternal';
     $('instansiField').style.display=eksternal?'block':'none';
     $('instansi').required=eksternal;
+    $('noHp').closest('.field').style.display=eksternal?'block':'none';
+    $('noHp').required=eksternal;
+    if(!eksternal)$('noHp').value='';
     $('instansi').value='';
     $('namaInternalField').style.display=eksternal?'none':'block';
     $('namaEksternalField').style.display=eksternal?'block':'none';
@@ -392,7 +395,7 @@
     }).withFailureHandler(function(err){$('aset').innerHTML='<option value="">Gagal memuat aset</option>';showMessage(err.message||String(err),'error');}).ambilAsetTersediaPublik();
   }
   $('tanggalPinjam').addEventListener('change',function(){$('rencanaKembali').min=this.value;if($('rencanaKembali').value&&$('rencanaKembali').value<this.value)$('rencanaKembali').value=this.value;});
-  $('loanForm').addEventListener('submit',async function(e){e.preventDefault();const fotoFile=$('fotoPeminjaman').files[0];if(!fotoFile){showMessage('Foto barang wajib diunggah.','error');return;}if(fotoFile.size>5*1024*1024){showMessage('Ukuran foto maksimal 5 MB.','error');return;}const fotoBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(fotoFile);});const data={kategori:$('kategori').value,nama:($('kategori').value==='Pegawai Eksternal'?$('nama').value.trim():$('namaInternal').value.trim()),nip:'',nik:'',jabatan:'',instansi:$('kategori').value==='Pegawai Eksternal'?$('instansi').value.trim():'',noHp:$('noHp').value.trim(),idAset:$('aset').value,keperluan:$('keperluan').value.trim(),tanggalPinjam:$('tanggalPinjam').value,rencanaKembali:$('rencanaKembali').value,foto:{mimeType:fotoFile.type,base64:fotoBase64}};
+  $('loanForm').addEventListener('submit',async function(e){e.preventDefault();const fotoFile=$('fotoPeminjaman').files[0];if(!fotoFile){showMessage('Foto barang wajib diunggah.','error');return;}if(fotoFile.size>5*1024*1024){showMessage('Ukuran foto maksimal 5 MB.','error');return;}const fotoBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));reader.readAsDataURL(fotoFile);});const data={kategori:$('kategori').value,nama:($('kategori').value==='Pegawai Eksternal'?$('nama').value.trim():$('namaInternal').value.trim()),nip:'',nik:'',jabatan:'',instansi:$('kategori').value==='Pegawai Eksternal'?$('instansi').value.trim():'',noHp:$('kategori').value==='Pegawai Eksternal'?$('noHp').value.trim():'',idAset:$('aset').value,keperluan:$('keperluan').value.trim(),tanggalPinjam:$('tanggalPinjam').value,rencanaKembali:$('rencanaKembali').value,foto:{mimeType:fotoFile.type,base64:fotoBase64}};
     if(data.tanggalPinjam<tanggalLokal()){showMessage('Tanggal peminjaman tidak boleh sebelum tanggal pada perangkat saat ini.','error');return;}
     if(data.rencanaKembali<data.tanggalPinjam){showMessage('Rencana pengembalian tidak boleh sebelum tanggal peminjaman.','error');return;}
     popup('Kirim pengajuan peminjaman','Pastikan data peminjam dan barang sudah benar. Pengajuan akan dikirim kepada admin untuk diperiksa.','Kirim pengajuan',true,'?').then(function(ok){if(!ok)return;
