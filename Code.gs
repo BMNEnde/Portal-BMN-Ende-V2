@@ -2247,27 +2247,38 @@ function getRingkasanFormPengelolaanAdmin(token) {
 function getNotifikasiFormPengelolaanAdmin(token) {
   wajibAdminBMN_(token);
   const ss = getDatabase();
-  const statusMenunggu = ["BARU","PROSES TELAAH","MENUNGGU PERSETUJUAN","USUL PENGHAPUSAN","MENUNGGU","BELUM DIPROSES","BELUM DISETUJUI","PENDING","BARU MASUK"];
-  const hitung = function(namaSheet, kolomStatus) {
+  const statusMenunggu = ["PROSES TELAAH","MENUNGGU PERSETUJUAN","USUL PENGHAPUSAN","MENUNGGU","BELUM DIPROSES","BELUM DISETUJUI","PENDING","BARU MASUK"];
+  const hitung = function(namaSheet, kolomStatus, kolomID) {
     const sh = ss.getSheetByName(namaSheet);
-    if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() < 1) return 0;
-    const headers = sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(h => String(h).trim());
-    const idx = headers.indexOf(kolomStatus || "Status");
-    if (idx < 0) return 0;
-    const values = sh.getRange(2,idx+1,sh.getLastRow()-1,1).getDisplayValues();
-    return values.reduce(function(total,row) {
-      const status = String(row[0] || "").trim().toUpperCase().replace(/\\s+/g," ");
-      return total + (statusMenunggu.includes(status) ? 1 : 0);
-    },0);
+    if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() < 1) return {jumlah:0,baruIds:[]};
+    const values = sh.getDataRange().getDisplayValues();
+    const headers = values[0].map(h => String(h).trim());
+    const idxStatus = headers.indexOf(kolomStatus || "Status");
+    const idxID = headers.indexOf(kolomID);
+    if (idxStatus < 0) return {jumlah:0,baruIds:[]};
+    let jumlah = 0;
+    const baruIds = [];
+    values.slice(1).forEach(function(row) {
+      const status = String(row[idxStatus] || "").trim().toUpperCase().replace(/\s+/g," ");
+      if (status === "BARU" && idxID >= 0 && String(row[idxID] || "").trim()) baruIds.push(String(row[idxID]).trim());
+      else if (statusMenunggu.includes(status)) jumlah++;
+    });
+    return {jumlah:jumlah,baruIds:baruIds};
   };
+  const penggunaan = hitung("Data_Penggunaan_Barang","Status","ID_Penggunaan");
+  const usulan = hitung("Data_Usulan_ATK_Operasional","Status","ID_Usulan");
+  const pemeliharaan = hitung("Data_Pemeliharaan_Aset","Status","ID_Pemeliharaan");
+  const pemindahan = hitung("Data_Pemindahan_Barang","Status","ID_Pemindahan");
+  const rusak = hitung("Data_Pelaporan_Barang_Rusak","Status","ID_Pelaporan_Rusak");
+  const pecah = hitung("Data_Pelaporan_Alat_Gelas_Pecah","Status","ID_Pelaporan_Pecah");
   return {
-    peminjaman:hitung("Data_Peminjaman","Status_Pengajuan"),
-    penggunaan:hitung("Data_Penggunaan_Barang"),
-    usulan:hitung("Data_Usulan_ATK_Operasional"),
-    pemeliharaan:hitung("Data_Pemeliharaan_Aset"),
-    pemindahan:hitung("Data_Pemindahan_Barang"),
-    rusak:hitung("Data_Pelaporan_Barang_Rusak"),
-    pecah:hitung("Data_Pelaporan_Alat_Gelas_Pecah")
+    peminjaman:hitung("Data_Peminjaman","Status_Pengajuan","ID_Peminjaman").jumlah,
+    penggunaan:penggunaan.jumlah, usulan:usulan.jumlah, pemeliharaan:pemeliharaan.jumlah,
+    pemindahan:pemindahan.jumlah, rusak:rusak.jumlah, pecah:pecah.jumlah,
+    baruIds:{
+      penggunaan:penggunaan.baruIds, usulan:usulan.baruIds, pemeliharaan:pemeliharaan.baruIds,
+      pemindahan:pemindahan.baruIds, rusak:rusak.baruIds, pecah:pecah.baruIds
+    }
   };
 }
 
