@@ -2246,19 +2246,21 @@ function getRingkasanFormPengelolaanAdmin(token) {
 function getNotifikasiFormPengelolaanAdmin(token) {
   wajibAdminBMN_(token);
   const ss = getDatabase();
-  const statusMenunggu = ["BARU","PROSES TELAAH","MENUNGGU PERSETUJUAN","USUL PENGHAPUSAN"];
-  const hitung = function(namaSheet) {
+  const statusMenunggu = ["BARU","PROSES TELAAH","MENUNGGU PERSETUJUAN","USUL PENGHAPUSAN","MENUNGGU","BELUM DIPROSES","BELUM DISETUJUI","PENDING","BARU MASUK"];
+  const hitung = function(namaSheet, kolomStatus) {
     const sh = ss.getSheetByName(namaSheet);
-    if (!sh || sh.getLastRow() < 2) return 0;
+    if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() < 1) return 0;
     const headers = sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0].map(h => String(h).trim());
-    const idx = headers.indexOf("Status");
+    const idx = headers.indexOf(kolomStatus || "Status");
     if (idx < 0) return 0;
     const values = sh.getRange(2,idx+1,sh.getLastRow()-1,1).getDisplayValues();
     return values.reduce(function(total,row) {
-      return total + (statusMenunggu.includes(String(row[0] || "").trim().toUpperCase()) ? 1 : 0);
+      const status = String(row[0] || "").trim().toUpperCase().replace(/\\s+/g," ");
+      return total + (statusMenunggu.includes(status) ? 1 : 0);
     },0);
   };
   return {
+    peminjaman:hitung("Data_Peminjaman","Status_Pengajuan"),
     penggunaan:hitung("Data_Penggunaan_Barang"),
     usulan:hitung("Data_Usulan_ATK_Operasional"),
     pemeliharaan:hitung("Data_Pemeliharaan_Aset"),
