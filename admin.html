@@ -2123,8 +2123,12 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
       bukaHalaman("dashboard");
       muatDashboard();
       muatNotifikasiFormulirAdmin();
+      muatNotifikasiPeminjaman();
       if (!timerNotifikasiFormAdmin) {
-        timerNotifikasiFormAdmin = setInterval(muatNotifikasiFormulirAdmin, 60000);
+        timerNotifikasiFormAdmin = setInterval(function() {
+          muatNotifikasiFormulirAdmin();
+          muatNotifikasiPeminjaman();
+        }, 30000);
       }
     }
 
@@ -2838,6 +2842,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
         .withSuccessHandler(function(data) {
           const ringkasan = data || {};
           const nilai = {
+            peminjaman: Number(ringkasan.peminjaman) || 0,
             penggunaan: Number(ringkasan.penggunaan) || 0,
             usulan: Number(ringkasan.usulan) || 0,
             pemeliharaan: Number(ringkasan.pemeliharaan) || 0,
@@ -2853,6 +2858,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
             badge.hidden = jumlah === 0;
           };
           aturBadge("badgeFormulirTotal", total);
+          aturBadge("badgePeminjaman", nilai.peminjaman);
           aturBadge("badgeFormPenggunaan", nilai.penggunaan);
           aturBadge("badgeFormUsulan", nilai.usulan);
           aturBadge("badgeFormPemeliharaan", nilai.pemeliharaan);
