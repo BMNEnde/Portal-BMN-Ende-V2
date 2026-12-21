@@ -1370,7 +1370,17 @@ function formatPeminjamanAdmin_(o) {
 
 function getDaftarPeminjamanAdmin(token) {
   const data = ambilDataPeminjamanAdmin_(token);
-  return data.rows.map(formatPeminjamanAdmin_).sort((a,b) => b.tanggalPengajuan.localeCompare(a.tanggalPengajuan));
+  return data.rows.map(formatPeminjamanAdmin_).sort((a,b) => {
+    const prioritas = function(row) {
+      const status = String(row.status || "").trim().toUpperCase();
+      if (status === "MENUNGGU PERSETUJUAN") return 0;
+      if (status === "DISETUJUI" && !row.tanggalDikembalikan) return 1;
+      return 2;
+    };
+    const bedaPrioritas = prioritas(a) - prioritas(b);
+    if (bedaPrioritas !== 0) return bedaPrioritas;
+    return String(b.tanggalPengajuan || "").localeCompare(String(a.tanggalPengajuan || ""));
+  });
 }
 
 function prosesPersetujuanPeminjaman(token, idPeminjaman, keputusan, catatan, kondisiDiserahkan) {
