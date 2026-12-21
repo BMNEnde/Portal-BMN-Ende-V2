@@ -2128,7 +2128,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
         timerNotifikasiFormAdmin = setInterval(function() {
           muatNotifikasiFormulirAdmin();
           muatNotifikasiPeminjaman();
-        }, 30000);
+        }, 15000);
       }
     }
 
@@ -2836,19 +2836,54 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
       tampilToast('Menyimpan data pengembalian...');
       google.script.run.withSuccessHandler(function(r){tampilToast((r&&r.pesan)?r.pesan:'Pengembalian berhasil dicatat.');muatPengembalian();muatDashboard();const bulanEl=el('reportMonth'),tahunEl=el('reportYear');if(typeof muatLaporanBulanan==='function'&&bulanEl&&tahunEl&&/^([1-9]|1[0-2])$/.test(String(bulanEl.value||''))&&/^20[0-9]{2}$/.test(String(tahunEl.value||'')))muatLaporanBulanan();}).withFailureHandler(function(e){tampilToast((e&&e.message)?e.message:'Pengembalian gagal disimpan.',true);}).prosesPengembalianPeminjaman(tokenAdmin,id,data.tanggal,data.kondisi,data.petugas.trim(),data.catatan||'');
     }
+    const KUNCI_NOTIF_BARU_DILIHAT = "BMN_ADMIN_NOTIF_BARU_DILIHAT_V1";
+    function ambilNotifikasiBaruDilihat() {
+      try { return JSON.parse(localStorage.getItem(KUNCI_NOTIF_BARU_DILIHAT) || "{}") || {}; }
+      catch (e) { return {}; }
+    }
+    function simpanNotifikasiBaruDilihat(data) {
+      try { localStorage.setItem(KUNCI_NOTIF_BARU_DILIHAT, JSON.stringify(data || {})); } catch (e) {}
+    }
+    function tandaiBaruSebagaiDilihat(jenis, rows) {
+      const kolomID = {
+        penggunaan:"ID_Penggunaan", usulan:"ID_Usulan", pemeliharaan:"ID_Pemeliharaan",
+        pemindahan:"ID_Pemindahan", rusak:"ID_Pelaporan_Rusak", pecah:"ID_Pelaporan_Pecah"
+      }[jenis];
+      if (!kolomID || !Array.isArray(rows)) return;
+      const dilihat = ambilNotifikasiBaruDilihat();
+      let berubah = false;
+      rows.forEach(function(row) {
+        const status = String(row && row.Status || "").trim().toUpperCase();
+        const id = String(row && row[kolomID] || "").trim();
+        if (status === "BARU" && id && !dilihat[jenis + ":" + id]) {
+          dilihat[jenis + ":" + id] = true;
+          berubah = true;
+        }
+      });
+      if (berubah) {
+        simpanNotifikasiBaruDilihat(dilihat);
+        muatNotifikasiFormulirAdmin();
+      }
+    }
     function muatNotifikasiFormulirAdmin() {
       if (!tokenAdmin) return;
       google.script.run
         .withSuccessHandler(function(data) {
           const ringkasan = data || {};
+          const dilihat = ambilNotifikasiBaruDilihat();
+          const hitungKategori = function(jenis) {
+            const idsBaru = Array.isArray(ringkasan.baruIds && ringkasan.baruIds[jenis]) ? ringkasan.baruIds[jenis] : [];
+            const baruBelumDilihat = idsBaru.filter(function(id) { return !dilihat[jenis + ":" + String(id)]; }).length;
+            return (Number(ringkasan[jenis]) || 0) + baruBelumDilihat;
+          };
           const nilai = {
             peminjaman: Number(ringkasan.peminjaman) || 0,
-            penggunaan: Number(ringkasan.penggunaan) || 0,
-            usulan: Number(ringkasan.usulan) || 0,
-            pemeliharaan: Number(ringkasan.pemeliharaan) || 0,
-            pemindahan: Number(ringkasan.pemindahan) || 0,
-            rusak: Number(ringkasan.rusak) || 0,
-            pecah: Number(ringkasan.pecah) || 0
+            penggunaan: hitungKategori("penggunaan"),
+            usulan: hitungKategori("usulan"),
+            pemeliharaan: hitungKategori("pemeliharaan"),
+            pemindahan: hitungKategori("pemindahan"),
+            rusak: hitungKategori("rusak"),
+            pecah: hitungKategori("pecah")
           };
           const total = Object.values(nilai).reduce((jumlah, angka) => jumlah + angka, 0);
           const aturBadge = function(id, jumlah) {
@@ -2929,6 +2964,7 @@ tbody td{border-bottom:1px solid #edf1f5!important;color:#304b60!important}tbody
     function formatRupiahAdmin(nilai){if(nilai===null||nilai===undefined||nilai==="")return "-";const raw=String(nilai).trim();const n=Number(raw.replace(/\./g,"").replace(",", "."));if(!Number.isFinite(n))return raw;return "Rp. "+new Intl.NumberFormat("id-ID",{maximumFractionDigits:0}).format(n);}
     function tampilkanFormAdmin(){
       const rows=dataFormAdmin[jenisFormAdminAktif]||[];
+      tandaiBaruSebagaiDilihat(jenisFormAdminAktif, rows);
       const khususTIK=jenisFormAdminAktif==="pemeliharaan"&&rows.length>0&&rows.every(r=>String(r.Tipe_Form||"").toUpperCase()==="TIK");
       const cols=khususTIK?["ID_Pemeliharaan","Waktu_Input","ID_Aset_Pemeliharaan","Nama_Barang","Tanggal_Pemeliharaan","Keterangan_Pemeriksaan","Petugas_Pemeliharaan","Status"]:kolomFormAdmin[jenisFormAdminAktif];
       const adaAksi = jenisFormAdminAktif==="usulan" || jenisFormAdminAktif==="rusak" || (jenisFormAdminAktif==="penggunaan"&&rows.some(r=>String(r.Jenis_Form||"").toUpperCase()==="RUANG RAPAT"));
