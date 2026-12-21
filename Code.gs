@@ -2008,13 +2008,13 @@ function asetPilihanFormBMN_(id) {
 
 function kirimPemindahanBarang(data) {
   if (!data || typeof data !== "object") throw new Error("Data formulir tidak valid.");
-  const nama=String(data.namaPenanggungJawab||"").trim(), nip=String(data.nip||"").trim();
+  const nama=String(data.namaPenanggungJawab||"").trim(), nip="";
   const id=String(data.idAset||"").trim(), jumlah=Number(data.jumlah);
   const kondisi=String(data.kondisi||"").trim().toUpperCase();
   const asal=String(data.ruangAsal||"").trim(), tujuan=String(data.ruangTujuan||"").trim();
   const alasan=String(data.alasanPemindahan||"").trim().toUpperCase();
   const lainnya=String(data.alasanLainnya||"").trim();
-  if(!nama||!nip||!id||!(jumlah>0)||!["BAIK","RUSAK RINGAN","RUSAK BERAT"].includes(kondisi)||!asal||!tujuan||asal===tujuan||!["PENATAAN RUANGAN","KEBUTUHAN OPERASIONAL","LAINNYA"].includes(alasan)||(alasan==="LAINNYA"&&!lainnya)) throw new Error("Mohon lengkapi seluruh data pemindahan dengan benar.");
+  if(!nama||!id||!(jumlah>0)||!["BAIK","RUSAK RINGAN","RUSAK BERAT"].includes(kondisi)||!asal||!tujuan||asal===tujuan||!["PENATAAN RUANGAN","KEBUTUHAN OPERASIONAL","LAINNYA"].includes(alasan)||(alasan==="LAINNYA"&&!lainnya)) throw new Error("Mohon lengkapi seluruh data pemindahan dengan benar.");
   const aset=asetPilihanFormBMN_(id);
   if(aset.lokasi&&asal!==aset.lokasi) throw new Error("Ruang asal harus sesuai lokasi barang pada Master BMN ("+aset.lokasi+").");
   const sh=sheetBMN_("Data_Pemindahan_Barang",["ID_Pemindahan","Waktu_Input","Nama_Penanggung_Jawab_Ruang","NIP","ID_Aset","Nama_Barang_Merk","Jumlah","Kondisi","Ruang_Asal","Ruang_Tujuan","Alasan_Pemindahan","Pernyataan","Status"]);
