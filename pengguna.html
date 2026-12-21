@@ -300,7 +300,7 @@
     const eksternal=this.value==='Pegawai Eksternal';
     $('instansiField').style.display=eksternal?'block':'none';
     $('instansi').required=eksternal;
-    $('noHp').closest('.field').style.display=eksternal?'block':'none';
+    $('noHp').closest('.field').style.setProperty('display',eksternal?'':'none','important');
     $('noHp').required=eksternal;
     if(!eksternal)$('noHp').value='';
     $('instansi').value='';
